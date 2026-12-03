@@ -10,5 +10,5 @@ Write-ups of what each mod does and how it interacts with the game. Not copies o
 | Requiem mod | Death's Requiem community | Removes or raises many stat caps. Listed on [ModDB](https://www.moddb.com/games/disgaea-5-complete-5) as "Disgaea Requiem 1.0"; details unverified | Planned |
 | Evility cost tutorial | changtau2005 | Database-editing tutorial for evility slot costs, credited by later mods ([Reddit](https://www.reddit.com/r/Disgaea/comments/hllvg0/minimod_tutorial_evility_cost_adjustment_for/)) | Planned |
 | Overlord Edition | Cryswar | Classes, evilities, recruiting | Planned, with the author's permission |
-| Source packs (D4, D1 Complete, D2, Disgaea RPG) | Sean13128 | Classes and characters from other games | [source-packs.md](source-packs.md) |
+| Source packs (D4, D1 Complete, D2, Disgaea RPG) | Sean13128 | Classes and characters from other games | [source-packs.md](source-packs.md), per character: [source-packs-characters.md](source-packs-characters.md) |
 | D5 Mod Kit outfit system and bundled outfits | eraser4521 | Outfits for 26 characters, Thunderlady | [d5modkit-outfits.md](d5modkit-outfits.md) |

@@ -15,6 +15,10 @@ expected frame, damage applied once per target, skip worked at the start and mid
 D1 Complete → D5 scene converter for all attacks, and bulk D4/D2 conversion with the rules below, are built offline
 (**Verified offline**).
 
+Update (2026-12-03): all 80 installed D4 attacks were rebuilt from NIS's own D5 ports of D4 attacks (below) and judged
+against real D4 footage: 20 of 44 judged so far pass. For how this project decides that an attack matches, see
+[Judging whether a ported character is faithful](judging-faithfulness.md).
+
 Cryswar reports that he already ports D1 Complete, D4 and D2 specials with their animations
 (**Community-reported**: Disgaea modding Discord). The work on this page was done independently; comparing the two
 would be a good check.
@@ -56,7 +60,7 @@ would be a good check.
 
 - **Don't whitelist commands.** A converter that kept only commands it knew lost whole visual groups that D5 plays
   natively: attached effects (`3c20/3c22`), effect moves, rotation, colour, speed and fade steps, blend mode,
-  backdrop gradients and their end (`2840 n` → D5 `2835 n`), sprite turns and offsets, following (`6c00/6c04/6c08`),
+  backdrop gradients, sprite turns and offsets, following (`6c00/6c04/6c08`),
   draw depth (`6492`), gravity (`6610`), sound effects and particles. Count and list every command you don't carry.
 - **Effect slots as actors.** D4 and D2 address effect slot *i* as actor **700 + i**; D5 uses **7000 + i**
   (and 10700 + i → 17000 + i). Passing 700 + i through puts the effect at the scene origin
@@ -70,6 +74,72 @@ would be a good check.
   must be dropped (**Verified offline**; loudness not yet checked).
 - **Particles.** None of the three games has a particle table: emitters are built inline in the scene. The atlas has
   the same 12 cells in the same order, and colour operands widen from u8 to u16 (**Verified offline**).
+
+## Use NIS's own ports as the answer key
+
+Disgaea 5 already contains NIS's own conversions of many Disgaea 4 special attacks (returning characters' specials,
+monster and weapon specials, some generic skills). Each one is a **twin**: the same attack in D4's script and in D5's.
+Diffing the twins tells you what NIS carried, replaced and dropped, which is far stronger evidence than reading
+handlers and guessing. This replaced guesswork as the basis of this project's D4 converter.
+
+**Finding twins.** Pair D4 and D5 skills by English name (case and punctuation folded), plus any mapping you already
+have. Flatten both scenes into call order and align them by opcode (a plain sequence diff works). Keep a pair only if
+both sides have at least 50 instructions, the larger share of aligned instructions is at least 0.70 and the smaller
+at least 0.35. Those thresholds sit above a control set of 194 deliberately mismatched pairs (best control: 0.62 and
+0.30). Read D4's skill id as a u16 at row offset 40 of `magic.dat`; reading it as u32 mis-reads 21 rows. Result: 57
+distinct D5 scenes (59 pairs; two D5 scenes are each played by two D4 skills). Same name is not enough: two pairs
+share a name but not the choreography (**Verified offline**).
+
+**How close NIS stayed.** Example: D4 Tyrant Flughude against its D5 port. 1,856 of 1,996 D4 instructions pair with
+the same opcode and 1,264 with identical operands; camera numbers are mostly identical (**Verified offline**).
+
+**What the twins say, per D4 opcode** (204 opcodes seen in twins; "thin" = one or two attacks of evidence):
+
+| Outcome | Opcodes | Notes |
+|---|---:|---|
+| Carry unchanged | 86 (+3 thin) | NIS kept the bytes |
+| Carry with an operand rule | 29 | A consistent conversion, for example an actor or effect-id offset |
+| Carry, operands vary | 29 (+1 thin) | NIS retuned values per attack; learning per-value rules added nothing |
+| Substitute | 3 (+2 thin) | See below |
+| Drop | 18 (+6 thin) | Includes `3cf4` (1,130 uses), `6e12`, `6e16`, `2840` |
+| Unresolved | 24 (+3 thin) | NIS sometimes keeps and sometimes drops them |
+
+Substitutions that hold across several attacks (**Verified offline**):
+
+| D4 | D5 | Note |
+|---|---|---|
+| `6808` | `6c04` | The D4 node family `68xx` moves to D5 `6cxx` (+0x400), although D5 also registers `68xx` with the same widths. "Same number, same command" is not safe here |
+| `6830` | `6c20` | |
+| `6840` | `6c40` | Units change: D4 percent, D5 per mille. Take each substitution's operand relation from the twins |
+
+Three substitutions seen in one first probe do **not** generalise: across all twins NIS carries `3c80` and `6684`
+unchanged, and drops `2840` (backdrop end) without writing `2835`.
+
+**Effect ids are renumbered.** D4 and D5 number effects differently (for example D4 55 → D5 506, 110 → 906,
+164 → 2001). The twins give a D4 → D5 effect-id map of about 180 ids, each from aligned spawns where both games
+create the effect at the same point. Use D5's own effect where the map has one instead of converting D4's.
+
+**Measured gain.** On 21 twins held out of the learning set, a converter that carries every D5-registered command by
+default, plus the learned actor, variable and effect-id maps and a short exception list, reproduced NIS's script better
+than an approved-list converter on all but one attack: same-opcode share 0.865 vs 0.773, same opcode and operands 0.691
+vs 0.600. Almost all of the gain came from "carry by default" plus the maps (**Verified offline**).
+
+**In game.** Five attacks built this way were compared by the owner with real D4 gameplay footage and judged "95-99%
+accurate"; all 80 installed D4 attacks were then rebuilt the same way, and 78 of 79 cast and returned control with no
+crash. Of 44 clips judged against footage, 20 passed and 24 need work, mostly single missing or extra effects
+(**Verified in game**, Disgaea 5 Complete Steam build, 2026-12-01).
+
+**Limits.**
+- The twins show what NIS kept, not that D4's and D5's engines read those bytes the same way.
+- An operand-width table built by copying D5's widths and overriding a few D4 ones cannot then be cited as evidence
+  that "425 of 440 widths are equal": that is how it was built. Independent evidence is D4's own operand parsers run
+  offline (42 opcodes so far) and byte-exact round-tripping of D4's whole `script.dat` (24,004 of 24,036 events).
+- D4 scenes run a median 25 frames longer than NIS's ports; carrying more commands does not change timing.
+- 18 opcodes the old converter dropped never occur in a twin, so there is no evidence for them.
+- Objects a D4 attack creates outside its skill script (the floating skulls of Keeper of Abyss) are not in the twin.
+
+This works for D4 because D5 has many D4 twins. D1 Complete has 57 skills whose D5 copy is reused as is, D2 4; this
+project has not used them as an answer key for those converters.
 
 ## Skip and damage
 

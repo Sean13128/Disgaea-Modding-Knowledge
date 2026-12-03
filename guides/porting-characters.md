@@ -72,7 +72,10 @@ method came from the review rounds of the D4, D1 Complete, D2 and Disgaea RPG im
    shifted foot lines, one held still where the source animates, a stretched cut-in (12 of 12 D2 packs), and a sibling
    draw order that is reversed in D5 against D4 (66% of D4 packs; **From decomp**, not proven by a run). Fixing the importer
    cause is worth more than fixing a character. Mark each ranked cause *proven* only when every rule that decides it is.
-6. **Say what a pass cannot show.** A pack that equals the source in a file comparison may still draw differently in the
+6. **Prove an absence before recording it.** "The source has no X" needs where you looked, a control character the same
+   search finds X for, and a community check; otherwise write "not found yet". Five such absences in this project were
+   later reversed or never verified ([Judging faithfulness](judging-faithfulness.md#absence-needs-proof)).
+7. **Say what a pass cannot show.** A pack that equals the source in a file comparison may still draw differently in the
    game (a bank whose shape differs freezes the Hire wheel; a strip narrower than its texture is a drawing the game was
    never shown). Keep "equal to the source offline" separate from "looks right in the game".
 
