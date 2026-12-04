@@ -1,19 +1,30 @@
 # Source packs: classes and characters from other Disgaea games
 
 - **Author:** Sean13128 (with AI agents), built on D5 Mod Kit · **Game:** Disgaea 5 Complete PC (Steam build)
-- **Status (October 2026):** Disgaea 4 pack installed and playtested; Disgaea 1 Complete, Disgaea D2 and Disgaea RPG
-  packs built, partly installed · **License:** the tools are MIT; packs are built from each user's own game copies
+- **Status (2026-12-03):** 240 characters from four games installed and playable; game systems proven on imports from
+  every source game; 189 special attacks installed, none yet passed under the strict review · **License:** the tools
+  are MIT; packs are built from each user's own game copies
 
-This page documents what the packs do and how they interact with the game. It does not reproduce them.
+This page documents what the packs do and how they interact with the game. It does not reproduce them. How close each
+character is to its source game: [per-character faithfulness](source-packs-characters.md).
 
 ## What they do
 
-| Source | Built | State |
+| Source | In scope | State |
 |---|---|---|
-| **Disgaea 4** | 45 generic classes (270 ranks) and 26 unique characters, plus voices | Installed and playtested 2026-10 |
-| **Disgaea 1 Complete** | 13 classes and 22 unique characters | Built, not installed |
-| **Disgaea D2** | One class (Shark Dragon) and one monster (Xenolith) as a test | Installed, not confirmed |
-| **Disgaea RPG** | Costumes for 25 characters | Installed (looks only) |
+| **Disgaea 4** | 26 unique characters and 18 class families (six ranks each), plus voices | Installed. Animations 43 of 44 and art, stats and names 44 of 44 match the source; 80 special attacks rebuilt from NIS's own D5 ports of D4 attacks |
+| **Disgaea 1 Complete** | 35 unique characters and 3 class families (HD art from the Switch/PS4 release) | Installed. Art 37 of 38, stats, names and descriptions 38 of 38; animations 13 of 38; 76 special attacks converted by a D1 Complete scene converter |
+| **Disgaea D2** | 8 unique characters and 4 class families | Installed. Stats, names and descriptions 12 of 12; art 8 of 12 (four class faces differ); animations 5 of 12; 33 special attacks |
+| **Disgaea RPG** | 146 unique characters, plus outfits (costumes) on high class ids | Installed. Art, stats and names 146 of 146; animations 98 of 146; descriptions 118 of 146 (Japanese text; English from the community wiki); no special attacks yet |
+
+Counts are characters that match the source or differ only in a ruled, accepted way (**Verified offline**; method in
+[Judging whether a ported character is faithful](../../../../guides/judging-faithfulness.md)). Where the same class
+exists in several games, one version is kept: D5 first, then D4, then D2, then D1 Complete. Disgaea 2 and Disgaea 3
+are out of scope.
+
+**Game systems on imports** (**Verified in game**, one live proof per source game, by a test that can fail): recruit,
+weapon mastery, subclass, reincarnation, and save and reload including a Character Bank save, all proven for all four
+source games.
 
 ## How they load
 As D5 Mod Kit mods: archive overlays and the Kit's executable patches. The class and evility extensions come from the
@@ -41,10 +52,15 @@ These became general rules on [D5 modifiable](../modifiable.md#crash-causes-foun
 - Imported classes and Overlord's both claimed unlock flags 17283+, mastery slots 47–52 and rows 1350–1355.
 
 ## Lessons for modders
-- Stats can be copied faithfully; evilities and skill animations mostly can't, because D5's evility behavior and skill
-  scenes are code or game-specific scripts. Label every adaptation.
+- Stats can be copied faithfully. Evilities mostly can't, because D5's evility behavior is code: label every
+  adaptation.
+- Special-attack scenes can be converted with their own choreography. For D4, NIS's own D5 ports of D4 attacks are
+  the answer key ([porting special attacks](../../../../guides/porting-special-attacks.md#use-niss-own-ports-as-the-answer-key)).
 - Most hard work was in the art: fitting another game's complete poses into D5's multi-part animations.
+- Count "not measured" as wrong, rule on types of difference rather than items, and never record "the source has
+  none" without proof ([judging faithfulness](../../../../guides/judging-faithfulness.md)).
 
 ## Sources
-This project's prior-art map (2026-10-26), D4 → D5 porting handoff, playtest triage reports; D5 Mod Kit development fork
-`docs/D4_IMPORT.md`, `docs/CLASSES.md`, `docs/MASTERY.md`.
+This project's generated finish-line status and tracker (2026-12-03), ruling log, prior-art map (2026-10-26), D4 → D5
+porting handoff and playtest triage reports; D5 Mod Kit development fork `docs/D4_IMPORT.md`, `docs/CLASSES.md`,
+`docs/MASTERY.md`.
