@@ -302,6 +302,9 @@ function names that aren't published here.
 | Voice set | `0x1401602C0` | `kind × 100000 + voice_id × 10 + personality` (personality = unit `+0x2E26`) |
 | Line pick | `0x140226C00` | Random row of the voice table with matching group and situation flag; linear scan, ≤ 512 lines per set |
 | Line by ID | `0x1400ADF00` | Binary search: table must be sorted by ID |
+| Play a random line of a set | `0x1402277B0` | Arguments: voice set, situation (−1 = any). Reads the flag at row `+0x0A + situation` with no bound, so situation 34 is the first of the four bytes after the 34 flags |
+| Voice set of a unit | `0x140160280` | Arguments: unit, kind (worn `char.dat` row, see below) |
+| Script voice commands | `0x14018C650`, `0x14018C760` | `unit_voice_play` / `_group`: situation = operand ÷ 10000, kind 0 |
 
 **Voice archive index (FAFULLFS).** The 48-byte index entries hold hash, name offset, size and data offset, and the
 time field at `+0x28`. The game's readers (`0x14086FAB0` mounts the archive and loads the entries raw; name lookup

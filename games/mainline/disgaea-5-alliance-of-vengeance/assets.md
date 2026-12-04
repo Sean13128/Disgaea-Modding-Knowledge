@@ -27,7 +27,7 @@ round trips for anm, map and obf files (**Verified offline (Kit)**).
 ### Voice situations
 
 A voice line plays for a **voice set** (`kind × 100000 + voice_id × 10 + personality`) in a **situation**; each row of
-`Sound_Voice_*_0.dat` has 34 situation flags ([functions](functions.md#voices)). Situation numbers established so far
+`Sound_Voice_*_0.dat` has 34 situation flags (and the game reads a 35th, see below) ([functions](functions.md#voices)). Situation numbers established so far
 (from scripts and the D4 → D5 voice mapping; **From decomp**, not all measured in game):
 
 | D5 situation | Role |
@@ -52,8 +52,8 @@ Weapon-skill scripts name situations {0, 1, 2, 4, 6, 11, 13}.
   buff casts (skills 1499–1506) use category 8.
 - **Support attack has no voice**: when a helper joins an attack the game queues the helper's ordinary attack
   (`0x140544130`) and no voice call is made at that site.
-- **Level up**: no situation was found in the reward and experience functions opened (`0x14061F640`, `0x14061F840`,
-  `0x140809E10` and others), which only swap sound effects. **Unknown.**
+- **Level up**: situation **15** (found 2026-12, see the table below). The reward and experience functions opened
+  earlier (`0x14061F640`, `0x14061F840`, `0x140809E10` and others) only swap sound effects.
 
 
 **More situations, found by matching recordings (2026-11, Verified offline).** Many characters exist in D5 and in
@@ -77,6 +77,31 @@ Kind 3 repeats the reactions (0–2 attack tiers, 20 damage, 21 death, 31 / 33 j
 the spoken (worded) lines. Which engine event plays kinds 1–3 is only partly traced. D5's own table has 231 `char.dat`
 rows whose voice ID has no line at all: a voice ID without lines is how the game itself makes a silent character.
 Nothing in this block has been checked by ear in the running game.
+
+**Situations by the code that plays them (2026-12, From decomp).** Every caller of the play function
+(`0x1402277B0`, [functions](functions.md#voices)) that passes a constant situation, plus the counts of rows that carry
+each flag in the Steam table (`Sound_Voice_EN_0.dat`). No community write-up of these numbers was found.
+
+| Situation | Kind | What plays it |
+|---:|---|---|
+| 3 | 0 | The unit picked on the deploy screen (`0x14054F830`) |
+| 4 | 0 | A unit's turn (`0x1405F9FB0`) |
+| 11 | 0 | The throw (`0x1406335C0`) |
+| 13 | 0 | A unit walking (`0x14052E920`) |
+| 15 | 0 | **Level up**: played for each unit right after its stats are recalculated, inside the level-up effect (`0x1404A7BE0`) |
+| 18 | 0 | A successful steal (`0x14062BDB0`); the recordings are joy. Victory was not traced |
+| 20 | 0 | Taking damage in base routines (`0x1406A9D10`) |
+| 22 | 1 | Talking to a unit in the Netherworld (`0x1406A74C0`, `0x140840B00`): 5,740 rows |
+| 23, 25, 27 | 1 | The same talk routine, for particular conversations (talk numbers 2,004,000 and 2,004,100 → 23; 2,002,000 and 2,070,000 → 25; 2,005,000 → 27) |
+| 30 | 2 | The Netherworld talk of a unit whose byte `+0x2E32` is 1, instead of 22 (`0x140840B00`) |
+| 31, 32 | 3 | Map events (`0x14082EFE0`, `0x140834DC0`; 32 in `0x140835B50`) |
+| 33 | 3 | A unit at 0 HP on a defeat path (`0x14080C420`); its recordings matched joy, so the meaning is unclear |
+| 34 | 0 | The Netherworld pause menu and dismiss screens (`0x14046D970`, `0x140658CF0`, `0x140479F60`). The flag is the first byte after the 34 flags, and it is 1 in almost every row, so these screens play any battle line |
+
+**Still unknown:** 16 (647 kind 0 rows, no caller passes it as a constant; perhaps skill or event scripts through
+the script voice commands), 24, 26 and 28 (kind 1, hundreds of rows each) and 29 (kind 2). Some kind 1 calls pass 2,
+4, 5, 15 and 20 (`0x140495A50`, `0x14049B250`, `0x1404933F0`), but kind 1 rows almost never carry those flags, so they
+find no line.
 
 ### Sprite (anm) essentials
 
