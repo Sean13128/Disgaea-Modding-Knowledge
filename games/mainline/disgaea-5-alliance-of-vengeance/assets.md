@@ -103,6 +103,27 @@ the script voice commands), 24, 26 and 28 (kind 1, hundreds of rows each) and 29
 4, 5, 15 and 20 (`0x140495A50`, `0x14049B250`, `0x1404933F0`), but kind 1 rows almost never carry those flags, so they
 find no line.
 
+### Adding a sound effect
+
+A new effect needs a member `NNNN.vag` in `Sound_SE_0.dat` (the sound archive) and a row in the `Sound_SE_0.dat` table
+inside `Database_0.dat`. No executable patch is needed.
+
+| Fact | Detail |
+|---|---|
+| IDs | Use **2012 or above**. The game's own end at 2011 |
+| Looping | Decided by ID alone: 1062 to 2011 loop, all others play once (`0x1403F6C20`, build **B**). The table's loop fields are not read |
+| Row | 16 bytes; rate at `+8` (48,000), volume percent at `+0xC` (372 of 381 game rows use 25) |
+| Limits | The table's count is a u16; rows need not be sorted (the game sorts them at load) |
+| Missing row | Nothing plays |
+
+Seven of the new IDs, in two casts, started on game channels and all channels were free afterwards (**Verified in
+game**, D5 Mod Kit development fork, 2026-11; nobody listened to the audio). Load and lookup details are **From
+decomp**.
+
+**Trap for installers.** Adding members grows the archive's directory past the first member, so that member is moved.
+A backup that keeps only the original directory then restores it over the moved bytes, and the next install corrupts
+sound 1 (the title menu sound). Back up the whole archive, or the directory together with every byte it can overwrite.
+
 ### Sprite (anm) essentials
 
 - 60 fps keyframes. Animation IDs end in 1 (front, facing down-left) or 7 (back, facing up-left); the other two
@@ -131,6 +152,19 @@ find no line.
   preview into a 100–160-tick one-shot that sits still on its first long hold and then plays too slowly.
 - **Parts:** when a class's sprite is bound (`0x14014DFD0`), parts 21 and 31 start disabled; each named part gets its own
   record and palette (`0x14014ED00`). An animation ID the bank doesn't have falls back to the bank's first motion.
+
+### Which bank a skill's copy of the caster uses
+
+Skills that make copies of the caster (script `6410`, modes 0 and 1) do not reuse the caster's sprite file. They take
+the **last digit** of the file the caster is bound to (only 1 or 2, and only below 3000) and add it to the row's
+`sprite_id` (`0x14014A220`, `0x14014EA10`, build **B**). So a caster bound to art number 922 gives copies 924, which is
+the small standing-picture slot (`N + 2`). If that bank lacks the skill's animations the copies draw nothing.
+
+- Give new art a base number ending in 0 or in 3 to 9, or make sure the offset bank holds every animation the copies
+  play.
+- Seen in game with two characters: their copies drew nothing on numbers ending in 2, and drew after the art moved
+  (**Verified in game**, D5 Mod Kit development fork, 2026-12). Units saved before the move showed the new art; the
+  graphics ID refreshed on load and placement.
 
 ### Motion IDs beyond the basic set
 
@@ -213,7 +247,15 @@ poses was this rule, see below):
   (**From decomp**).
 - **Cut-in textures** of the game's own characters fill the whole 336 × 1080 texture (opaque area 0..335 × 0..1079 on every one
   checked, **Verified offline**), so a slot expects a full-bleed strip; a narrower source picture should be scaled by one
-  factor and centred on transparency. How the game draws a strip narrower than its texture is **Unknown** (needs a look in game).
+  factor and centred on transparency.
+- **What the Status screen shows of that strip** (**Verified in game**, D5 Mod Kit development fork, 2026-12, measured
+  with a coordinate-chart picture): x 4 to 327 and y 12 to about 1008 of 336 × 1080, at 0.51 screen pixels per texture
+  pixel in a 1280 × 720 window. The lower right corner is rounded from about y 820, and the level and EXP text covers
+  about y 940 to 1008. Keep a face in the top 85%. A transparent area shows the window's blue background. The strip is
+  read from animation group `10000 + sprite ID`, so an outfit with its own sprite needs its portrait there.
+- A skill shows a portrait cut-in only when its script asks for one (`6411`, see
+  [screen layer](scene-engine.md#screen-layer-portraits-and-backdrop)); two other casts showed none. The strip also
+  appears on the Status screen and unit cards (**Verified in game**).
 - The game's own humanoids store only their idle and special poses (6xxx, 7xxx) per character; their other motions
   are shared by every humanoid in `anm_resident`, so those can't change per character.
 
@@ -255,3 +297,6 @@ What's known about bringing other games' assets into D5. Most of it comes from t
 - D5 Mod Kit by eraser4521: [FORMATS.md](https://github.com/eraser4521/D5ModKit/blob/main/docs/FORMATS.md), [ANM.md](https://github.com/eraser4521/D5ModKit/blob/main/docs/ANM.md), [MAPS_AND_OBJECTS.md](https://github.com/eraser4521/D5ModKit/blob/main/docs/MAPS_AND_OBJECTS.md), [VOICES.md](https://github.com/eraser4521/D5ModKit/blob/main/docs/VOICES.md), [CLASSES.md](https://github.com/eraser4521/D5ModKit/blob/main/docs/CLASSES.md), [MONSTERS.md](https://github.com/eraser4521/D5ModKit/blob/main/docs/MONSTERS.md), [OUTFITS.md](https://github.com/eraser4521/D5ModKit/blob/main/docs/OUTFITS.md), [WEAPON_GRIPS.md](https://github.com/eraser4521/D5ModKit/blob/main/docs/WEAPON_GRIPS.md), [COLORS.md](https://github.com/eraser4521/D5ModKit/blob/main/docs/COLORS.md), [README](https://github.com/eraser4521/D5ModKit).
 - [D5tools](https://github.com/BTAxis/D5tools) by BTAxis.
 - This project's research (source-pack program overview and prior-art map, 2026-10).
+
+2026-11-25 to 2026-12-26 additions: this project's offline tests, decompile reading and live tests of the D5 Mod Kit
+development fork.

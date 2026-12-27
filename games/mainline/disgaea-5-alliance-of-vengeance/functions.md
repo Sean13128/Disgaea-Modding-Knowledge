@@ -294,6 +294,14 @@ function names that aren't published here.
 | Overload code dispatch | `0x140163BF0` | Battle record `+0xE60` = Overload in use |
 | Title banner | `0x1404B2FC0` | UI block 9032, animations 100–500 |
 | Revenge gauge check | `0x14015BDD0` | Unit `+0x35BC` (u16); 10000 = Revenge Mode |
+| Overload of the worn class row | `0x14015DBF0` (build **B**) | Reads the class at unit `+0x2E04` (story forms mapped to their base ID), returns that row's `+0xCC` |
+
+**Which Overload a unit gets** (build **B**). `0x14015DBF0` reads the row the unit wears **now**, every time, so
+changing the class ID changes the Overload at once. Nothing is cached. It gates only the IDs 1, 2, 4, 6, 8, 9 and 12 on
+story flags (1, 8 and 9 give none until their flag is set; 2, 4 and 6 change to 3, 5 and 7; 12 falls back to 11 or
+none). Every other ID, including a mod's own, passes through (**From decomp**; the menu following a class change is
+**Verified in game**, D5 Mod Kit development fork, 2026-12). A new row copied from a donor row keeps the donor's
+Overload unless `+0xCC` is cleared.
 
 ## Voices
 
@@ -304,7 +312,12 @@ function names that aren't published here.
 | Line by ID | `0x1400ADF00` | Binary search: table must be sorted by ID |
 | Play a random line of a set | `0x1402277B0` | Arguments: voice set, situation (−1 = any). Reads the flag at row `+0x0A + situation` with no bound, so situation 34 is the first of the four bytes after the 34 flags |
 | Voice set of a unit | `0x140160280` | Arguments: unit, kind (worn `char.dat` row, see below) |
-| Script voice commands | `0x14018C650`, `0x14018C760` | `unit_voice_play` / `_group`: situation = operand ÷ 10000, kind 0 |
+| Script voice commands | `0x14018C650`, `0x14018C760` | Play a line for a unit, or for a group: situation = operand ÷ 10000, kind 0 |
+
+**Line IDs.** A requested line is `voice set × 1000 + n` (voice 7236, personality 0: set 72360, lines 72360000 up)
+(**Verified in game**: line lookups logged during deploys, D5 Mod Kit development fork, 2026-12). Overload event
+scripts name fixed lines, so a unit that borrows another character's Overload speaks the owner's lines unless the
+script branches on the caster (**Verified in game**, same fork).
 
 **Voice archive index (FAFULLFS).** The 48-byte index entries hold hash, name offset, size and data offset, and the
 time field at `+0x28`. The game's readers (`0x14086FAB0` mounts the archive and loads the entries raw; name lookup
@@ -508,7 +521,24 @@ The clean `char.dat` has no row whose body `N` exists without `N + 1` (loose, or
 
 ### Monster normal attacks
 
-A monster's normal attack is script event `12010000 + sprite ID`, which plays motion 207 (animations 2071 / 2077). In the clean game these animations sit in the **main** file
+**Which event starts** (corrected 2026-12: it is not always `12010000 + sprite ID`). The attack and the counter both
+work out the event number in `0x140544580` (**From decomp**; the lookup was also run in an emulator, **Verified
+offline**):
+
+| Attacker's `char.dat` ID | Event |
+|---|---|
+| Above 2000 | `12010000 + sprite ID` |
+| 2000 or below, listed in the DLC guest table `0x140A0D968` | `12010000 + sprite ID` |
+| 2000 or below, any other | `12010000 + (ID // 10 × 10)` |
+
+The effects-skipped variant is that number + 100000. An attack cut short starts the running event's number + 200000
+(`0x14018F880`). An event that does not exist gives the default 11000000 (pose 200, never 2071). So a monster a mod
+adds on a row of 2000 or below does not play its own event: it stands there or plays another character's attack. Both
+paths ask "is this ID a guest?" with a call to `0x140142150` (sites `0x140545CDC` and `0x140546056`); redirecting
+those two calls for the mod's IDs fixes it without renumbering (**Verified in game**, D5 Mod Kit development fork,
+2026-12). Renumbering is risky, because saves store the character ID.
+
+The event plays motion 207 (animations 2071 / 2077). In the clean game these animations sit in the **main** file
 `anm{N}`, not the companion `anm{N+1}`, for 78 IDs (54 keep them in the companion) (**Verified offline**; that the game
 plays them from the main file is inferred from that layout).
 
@@ -554,6 +584,25 @@ The board builder is `0x1407EC450` (emulated on a save's progress bytes up to `0
 - When two rows share a slot the board takes the first. The builder stops at 1,000 candidates, and the display array
   holds **512 entries with no bounds check**.
 - Request quests (sort 501 and up) come after the last main-list slot.
+
+**What gates a quest.** Only prerequisite quests, `req_flag1..4`, the exclude flag and `min_level`. There is no
+item-ownership or random gate. To make a quest appear from a game event, set a flag (**From decomp**).
+
+**Objectives** (`cond_type`, checker `0x1401DFDC0`, read-only): 0 defeat class, 1 defeat character, 2 / 3 obtain or
+bring an item, 4 clear a stage, 5 flag set, 6 reach a level, 7 weapon mastery, 8 raise a stat, 10 statistic, 11 class
+ranks. Item goals scan the 2,000 item slots. An item goal is offered before the player owns the item and completes
+once it is in the bag (**From decomp**; whether turn-in keeps the item was not checked in game).
+
+**Rewards** (`reward_type`, `0x1407EAE20`): 1 HL, 2 item, 3 evility, 4 skill, 5 a character joins (value = `char.dat`
+ID), 6 unlock a class, 8 set a flag (value = flag ID) (**From decomp**).
+
+**Creating a recruit.** Reward 5 looks for the class in the reserve. Code that creates a missing unit should pass the
+wanted level: the game's creator (`0x1402EA3E0`, arguments class, army/reserve, level) applies the row's learn table up
+to that level. A unit made at level 1 whose first skill is learned at level 5 has no special attacks (**Verified
+offline**: the game's creation code run in an emulator).
+
+**Recruit names.** See `kind_gender` on [data.md](data.md#chardat--characters-and-classes): a copied generic row keeps
+its random names.
 
 ### Learned skills are stored by ID
 
@@ -606,6 +655,13 @@ In the unit's stat record `SR = 0x141067DC8 + (unit +0x4348) × 0xE98`:
 - "Is a Magichange host" is the test the command-menu predicate makes: some slot 0 / 1 has `SR +0x4B8 + 0x10 × s ≠ 0`.
 
 Read from the writers, not observed on a live unit.
+
+**Where the attacks come from** (2026-12). The weapon is fixed per `char.dat` row (`+0xF4`, an `item.dat` ID, and the type
+at `+0x383`). At the transformation, `0x1401D4CC0` (build **B**) gives the holder every skill of the monster whose
+`magic.dat` `+0x3F7` is 8 to 10 **and** whose ID is in the monster's own learnset (`char.dat` `+0x14`, count `+0x74`).
+The skill row's owner fields are not read there (**From decomp**). Vanilla has 68 such rows in 26 families, and 172
+characters learn at least one (**Verified offline**). A Magichange attack plays event 12,000,000 + skill ID like any
+other skill, and the default sequence if that event is missing (**From decomp**).
 
 ### Graphics ID: which face a unit shows
 
@@ -900,7 +956,7 @@ read directly):
 
 - If the actor has unit colour data (pointer at actor `+0x240`, flag at `+0x39C4`, tested by `0x140148490`) it copies
   exactly 256 colours from that table. Humanoid units probably take this branch (a reading).
-- Otherwise it finds the loaded animation record of the actor's bank (`actor +0x2A6`, `anm_find_loaded_record`), reads the
+- Otherwise it finds the loaded animation record of the actor's bank (`actor +0x2A6`, lookup `0x1403020C0`), reads the
   colour count from the record's PaletteInfo row (an **i32 at row +4**, indexed by the actor's palette at `actor +0x2AA`)
   and copies that many dwords from the record's colour block into the buffer, **with no clamp**.
 
@@ -999,6 +1055,78 @@ text is leftover. Whether anything reaches it, or any flag brings it back, is **
 (`0x1403DF0F0`, `0x1403E00F0`) is crash-report and priority settings, not this menu. One debug behaviour does survive in
 game code: a geo-cell overlay toggle at `0x14023DEB0` (action 55).
 
+## Special Content (how DLC characters arrive)
+
+The Special Content shop (scene state 38) hands out the DLC bundled with Complete. Build **B**, **From decomp** unless
+marked; table contents read from the unmodified `Database_0.dat` (**Verified offline**).
+
+| What | Address | Notes |
+|---|---|---|
+| Init | `0x1407CCA30` | Copies `SPC_Shop.dat` into the shop object at `+0x50F8`, stride `0x304` |
+| Availability list | `0x1407BFEE0` | Stops after 26 rows |
+| Entitlement reconcile | `0x140143150`, `0x140142ED0` | Reads the delivery flags, writes the "have" flags |
+| Receive Content update | `0x1407C7780` | Grants **one selected row per confirmation** |
+| Receive Content exit | `0x1407C73F0` | Runs each time the player leaves that screen |
+| Grant one delivery | `0x1407C19F0` | A hard-coded switch on `dlc_id % 100000` |
+| Character delivery table | `0x140A0D960` | 39 rows of 20 bytes, all used |
+
+- `SPC_Shop.dat` has 26 rows and the shop object has room for exactly 26. A 27th would overwrite the list window at
+  `+0x9F60`.
+- `dlc_id / 100000` is the kind: 1 character or class, 3 scenario episode, 6 items and HL.
+- Which character a row grants is written in code: 4 = 550 (Girl Laharl), 6 = 560 (Pleinair), 13 = 630, 20 = 690,
+  30 to 38 = 860 to 940; 5, 14 and 21 unlock the classes 1240, 1250 and 1260. An unknown number is marked received and
+  grants nothing.
+- A grant creates the unit, gives a starting weapon and mana, sets the flag and shows the join message (text `0x3204`).
+- A `char.dat` row with `dlc_group` above 150 is treated as not owned.
+- So a new character cannot be added to this shop as data (quest rewards are the data route). Adding one here needs a
+  hook; a prototype on the exit of Receive Content passed offline tests only and is not released (2026-12).
+
+## Save flags
+
+Addresses in this section are build **B** (**From decomp**).
+
+A 2,500-byte bit array at state `+0x0E` (`0x144FCCB0E`), flag IDs 0 to 19,999. Bit `f & 7` of byte `f >> 3`.
+
+- **New Game** (`0x1401B8400`) zeroes the whole state, then writes the DLC entitlement flags as constants with no
+  Steam ownership check: most of 19200 to 19238, all of 19400 to 19407 (scenario episodes), 19300 to 19302, 19304, 19504 to
+  19539, 19600, 19700 and 19701 (**From decomp**; 46 existing saves agree).
+- The rest (19205, 19214, 19221 for the DLC classes, 19206 for Pleinair) are set later at the base by `0x1402B6120`,
+  after flag 13030 or 14712.
+- A delivery flag is 19200 + table index, or 19400 + episode. The "have" flags are 18300 to 18353.
+- **Unused ranges:** 10064 to 12999 and 19800 to 19999. A scan of all 19,053 script events, talk and skit data, the
+  database tables and every traced code path found no name, read or write (**Verified offline**). New Game clears them,
+  New Game+ keeps them, and they are saved.
+
+## Chests
+
+Chests are map objects: `char.dat` 5000 (normal), 5001 (silver), 5002 (gold). There is no loot table. **From decomp**
+(build **B**).
+
+| Function | Address | What it does |
+|---|---|---|
+| Open at the base or in the field | `0x1406A7340` | Draws `rng(100)`, then money or an item |
+| Chest destroyed in battle | `0x140533B50` | Same, only for a player unit's hit |
+| Item roll | `0x1401B3020` | Hard-coded `rng(100)` table picks an `item.dat` category |
+| Candidate scan | `0x140139A20` | Rows of that category with rank up to the stage's cap; special and key groups excluded |
+| Build the item | `0x1401CA810` | Level by chest kind, then 1 to 4 Innocents |
+
+- Item level: normal 0 to 24, silver 25 to 49, gold 50.
+- A normal chest pays HL instead of an item about 19% of the time (draw above 80). Silver and gold always give an item,
+  so a hook on the item roll alone misses those HL openings.
+- Hooking right after the `rng(100)` call in the two open handlers catches every opening. A flag set there reveals a
+  flag-gated quest (**Verified in game** for the field handler, D5 Mod Kit development fork, 2026-12; the battle handler
+  offline only).
+
+## Unit creation and stats
+
+- Unit creation (`0x140218590`, build **B**, **From decomp**) rolls each base stat with `r = 47 + (LCG % 7)`, so a fresh
+  unit varies by about 6% either way. `0x14021BFB0` is the full recalculation; it copies aptitudes into the potency
+  words, clamped 10 to 300.
+- **A stat oracle without the game.** Running those two routines on a `char.dat` row in an emulator gives the exact
+  stats at any level. With a fixed seed, an installed row and a reference row can be compared cell by cell. It caught
+  deliberate wrong values, including a base that wrapped a byte (**Verified offline**, 2026-12). It does not prove the
+  source-game numbers are right, only that D5 computes the same from both rows.
+
 ## Unit record (in the game state)
 
 The game state is a `0x89B8C8`-byte block that a save stores whole. Units are `0x4750` bytes each.
@@ -1044,6 +1172,8 @@ development fork only. Nothing here was re-tested in game for this page; where a
 | `+0x2E10` | u16 | Previous class id, written by reincarnation (inferred) | fork (decomp) |
 | `+0x2E12`–`+0x2E15` | 4 × i8 | Base element resistances (fire, wind, ice, star). Weapon resistances come from the class row | fork |
 | `+0x2E25` | u8 | Kind: 1 human male, 2 human female, 11 monster male, 12 monster female | fork |
+| `+0x2E3E` | u16 | Same-class reincarnation streak | fork (**Verified in game**, 2026-11) |
+| `+0x2E40` | u8 | Reincarnation count | fork (**Verified in game**, 2026-11) |
 | `+0x2E2C` | u8 | Colour choice | upstream (`d5looks.inc.c`) |
 | `+0x2E32` | u8 | Guest or temporary flag (tested by the extra-slot patch) | upstream (`unlockpatch.py`) |
 | `+0x3034` | u32 | Extra unique-evility slot bits (bits 0–3). Bits 0–2 also gate which unique evilities the Skill Shop offers ([predicate](#the-skill-shop-eligibility-predicate-and-its-null-read)) | upstream (`unlockpatch.py`); the Skill Shop use is **From decomp** |
@@ -1053,6 +1183,19 @@ development fork only. Nothing here was re-tested in game for this page; where a
 | `+0x4348` | i32 | Battle stat-record index (−1 outside battle). Ailments, Magichange and partner state live in that record, not in the save | fork |
 
 Other unit fields are not documented here.
+
+Checked in the running game (**Verified in game**, D5 Mod Kit development fork, 2026-11; addresses are build **B**):
+
+- **Reincarnation** through the Dark Assembly set class `+0x2E04`, level `+0x2DFC` = 1, count `+0x2E40` and previous
+  class `+0x2E10`. For the D2 and RPG uniques tried, the picker opened on the unit's
+  own class (the streak then counts up). The game rewrote the unit's name cut to 24 bytes.
+- **Weapon mastery** experience rose from attacks and crossed a level. Level `L` needs 300 × (L (L + 1) / 2 + 4L) and
+  experience stops at 1,635,000 (**From decomp**). The gain routine (`0x140147110`) reads the weapon ID at `+0x138` and
+  category + 1 at `+0x156`, so an unarmed hit gives no weapon mastery.
+- **Sub-class** `+0x35AC` is written when the player leaves the Set a Sub Class screen.
+- **Skill list** (`+0xCC0`): u32 experience, u32 skill ID, u8 kind, u8 level, then a "show in battle" byte at entry
+  `+14`. The recalculation grants the worn class row's learn table and never removes a kind-1 skill, so a skill granted by
+  another class row stays (**From decomp**). The battle menu list is built at `0x1401D68A0` and the AI's at `0x1402D0820`.
 
 **The active evility list** (build **B**, emulated original code). Builder `0x140218C90` fills all 64 slots with −1,
 sets the length to 0, then appends the unit's innate and learned evilities, five equipment sources and partner
@@ -1109,3 +1252,6 @@ Function-level matching shows D5 shares a lot of engine code with D4, D6 and D7,
 - [disgaea5autoplay](https://github.com/Grid487/disgaea5autoplay) by Grid487: the SHA-256 of the Steam executable.
 - 2026-11-20 to 2026-11-25 sections: this wiki's live tests (modified executables `6c5ca464…` and `f789ddb7…`, Wine), offline emulation of the game's own code, a static string scan of the clean executable, and the D5 Mod Kit development fork's `docs/ANM.md`, `docs/IMPORT_GATES.md`, `docs/VOICES.md` and `docs/WEAPON_GRIPS.md`.
 - November 2026 sections: this project's research, published in the D5 Mod Kit development fork's `docs/ANM.md`, `docs/EVILITIES.md`, `docs/IMPORT_GATES.md`, `docs/CHARACTER_BANK.md`, `docs/GAME_TRUTH.md`, `docs/IMPORT_YIELD.md` and `docs/SOURCE_VOICES.md`. The resident-placeholder design is Cryswar's (Overlord).
+
+2026-11-25 to 2026-12-26 additions: this project's offline tests, decompile reading and live tests of the D5 Mod Kit
+development fork.

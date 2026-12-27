@@ -395,7 +395,8 @@ motion, the smallest, Dragon Claw, is 13 events, 110 distinct opcodes and 8 effe
 caster, the target and the scene's own clones, and the camera all carry. Scenes that hit several targets were also
 generated for every target count up to the attack's area size (2 to 9 targets).
 
-**What does not convert, or only by substitution:**
+**What the first conversion left out (2026-11).** Later conversions carry the audio commands, the backdrop and the
+particles; [special-attacks.md](special-attacks.md) has the current state and what still differs.
 
 | Piece | What happens |
 |---|---|
@@ -497,6 +498,17 @@ sound. Hand-picked D5 scenes remain the stand-in for the rest.
 | Voice playback rate | `0x1404672A6` | Converts the row's signed rate field (`+12`) to float |
 | Unit voice call | `0x140252260` | Reads the personality byte at `unit+0x1154` |
 | Registered command records | from `0x14112E3D0`, 24 bytes each | In table order: `0108` is entry 3, `1418` entry 26, `1424` entry 27 |
+
+### Magichange and skill information (2026-12)
+
+| Address | Role | Evidence |
+|---|---|---|
+| `0x1400E9030` | Item ID a monster becomes (`char.dat` `+0x1B8`, +10 for the "Big" form) | **From decomp** |
+| `0x140171450` | Builds the weapon-form unit record from the monster (callers `0x140185F70`, `0x1401668A0`) | **From decomp** |
+| `0x1401ECCA0`, `0x1401ED7F0` | Skill information panel: read effect codes, values and formula | **From decomp** |
+
+Field meanings are on [data.md](data.md#magichange). D4's Magichange scenes use the same actor numbers as other attacks;
+none is special to Magichange (all 26 checked scenes decode) (**Verified offline**).
 
 ## Unit animation: from action to motion ID (2026-11-24 and 25)
 
@@ -608,3 +620,4 @@ to D5's ARGB TXF without loss (**Verified offline**).
   evility rules): the same fork's `docs/D4_SCRIPTS.md`, `docs/D4_EFFECTS.md` and `docs/EVILITIES.md`, and this project's
   November special-attack and signature-evility reports (offline checks; the scenes were played in D5 only as stated
   above).
+2026-12 additions (Magichange, skill effect fields): this project's offline reads of the retail files and executable.

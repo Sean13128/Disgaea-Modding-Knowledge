@@ -45,6 +45,10 @@ Extract with UnityPy or AssetStudio. Sprites are packed atlases with sprite-refe
   with the battle (`sounds/voice/battle/<id>/<id>_acb` and `_awb`), makes no random choice of its own, and, if the bank
   isn't loaded, logs a warning and plays nothing (no fallback bank or cue). `voice_glad` is played on victory and
   `voice_get` from the gacha. Which skills use which `voice_spNN` is only knowable per effect prefab. Japanese only.
+- Costume looks have banks of their own, some with different recordings from the base look. Several characters ship only
+  a silent placeholder. A cue with several delayed tracks can be one recording repeated 2 or 3 times at 0 to 150 ms, an
+  echo that a one-clip-per-cue conversion loses (**Verified offline**, 2026-12). Sound effects used by skills:
+  [special-attacks.md](special-attacks.md#sound-and-voice).
 - Some monster frames draw a small companion piece apart from the body (a floating orb); cutting sprites by connected
   region splits it off, so front and back region counts stop matching.
 
@@ -82,10 +86,16 @@ agrees with the traced code and fails when the statement is broken. **Reading** 
   are UI Images: `back_parts`, `weapon_back`, `chara_img` (the body, 170 × 180 in 556 prefabs, 170 × 170 in 180),
   `shadow`, `weapon_front`, `arrow`, effect objects and `front_hand`. A clip animates each Image's sprite (pointer),
   anchored position, size, scale, Z rotation, active flag, enabled flag and alpha. Curve bindings are the CRC-32 of the
-  path and of the property; keys are Unity streamed clips (of about 9.9 million keys, 8.92 M are flat, 265 k spline,
-  83 k linear; 34,721 clips decode with no error). Drawing order is sibling order under a world-space canvas
-  (override sorting, order 0 in 1,008 of 1,011): weapon_back, chara_img, shadow, weapon_front, arrow, shot effects. The
-  shadow sits after the body, which would draw it over the feet; why that looks right is unexplained.
+  path and of the property; keys are Unity streamed clips (of about 9.9 million keys, 8.92 M are flat, 265 k spline, 83
+  k linear; 34,721 clips decode with no error). Sampling a streamed curve: per key value = ((c0·s + c1)·s + c2)·s + c3
+  with `s` the time since the key; a key takes effect when its time is at or before the sample time, compared exactly;
+  sprite-switch curves are copied, not blended (**Verified offline**, 2026-11-27: the engine's own sampler, run under an
+  emulator, agrees on all 1,011 prefab folders). 94% of key times are exactly frame/60 as a 32-bit float; most of the
+  rest are one float step off, so a small tolerance is a choice, not the engine's rule. Drawing order is sibling order
+  under a world-space canvas (override sorting, order 0 in 1,008 of 1,011): weapon_back, chara_img, shadow,
+  weapon_front, arrow, shot effects. The shadow sits after the body, which would draw it over the feet; why that looks
+  right is unexplained. The unit canvases sort on the layer named `Shadow`, which is below the layers that skill effects
+  use.
 - **Controller** `Battle_Chara`: 42 states, one trigger parameter per state, one any-state transition per trigger (no
   blend), default state `blank`, which exits to `front_wait` at normalised time 1.0. 313 of the 360 looks the project
   tracks use the 42-state controller, 41 the monster one (28 to 31 clips: `front_attack`, `back_attack`, `angry`, fewer
@@ -93,11 +103,13 @@ agrees with the traced code and fails when the statement is broken. **Reading** 
   `<fist|sword|spear|ax|arrow|wand|gun>_atk`, the lift family (`lift`, `lift_wait`, `lift_top`, `lift_while`, feed
   in/out), `throw`, `throw_landing`, `jump_out`, each with `front_` and `back_` forms. Attack, damage, `magic_end` and
   throw exit to the matching wait state; jump, walk, dead, `magic_start` and the lifts don't. There is no victory clip.
-- **Timing** (**Verified offline**, reading): every clip has sample rate 60, stop times that are multiples of 1/60 s, and
-  loops only for wait and walk. Median stop times: wait 0.85 s (0.68 to 1.68), walk 0.517, weapon attacks 1.767 (arrow
-  1.017 front, 0.85 back; gun 1.017), damage 0.85 to 0.9, dead 0.833 (front up to 2.0), magic start 0.18. The client
-  runs at 30 fps, or 60 with the player's high-frame-rate option, and the battle-speed option changes the engine time
-  scale; unit code never sets the animator speed.
+- **Timing** (**Verified offline**, reading): every clip has sample rate 60, stop times that are multiples of 1/60 s,
+  and loops only for wait and walk. All 188 humanoid looks checked have identical clip lengths in ticks: walk 31, jump
+  41, `magic_start` and `magic_end` 11 each, sword, fist, spear, axe and staff attacks 106, bow 61 (back 51), gun 61.
+  Median stop times: wait 0.85 s (0.68 to 1.68), walk 0.517, weapon attacks 1.767 (arrow 1.017 front, 0.85 back; gun
+  1.017), damage 0.85 to 0.9, dead 0.833 (front up to 2.0), magic start 0.18. The client runs at 30 fps, or 60 with the
+  player's high-frame-rate option, and the battle-speed option changes the engine time scale; unit code never sets the
+  animator speed.
 - **Which trigger the client fires** (**From decomp**, proven): every unit animation request goes through one
   `SetAnimation(action)` method. The trigger name is the action's base name prefixed `back_` for player units and
   `front_` for enemies. JUMP always fires `front_jump`, also for player units; ANGRY fires the unprefixed `angry`
@@ -145,13 +157,76 @@ agrees with the traced code and fails when the statement is broken. **Reading** 
   setup by the current sprite's name; a clip's own sprite curve on a weapon Image overrides it while it plays.
   Placement, angle and movement come from the prefab hierarchy and clip curves, not the assignment. Monster prefabs have
   no weapon layers.
+- **Weapon holders** (**Verified offline**, 2026-12-19). Every humanoid prefab has `weapon_front` and `weapon_back`
+  holders (80 × 160, pivot (0.5, 0)) that the clips move, rotate, scale and mirror. Under each: `base`, which decides
+  which holder draws; the type pictures `sword`, `spear`, `arrow`, `ax`, `wand`; `gun_base` with a front and a back gun
+  picture; and hilt or shaft pieces (`handle01` to `03`). The type pictures are inactive in the prefab and no clip keys
+  them: the game switches on the equipped type (**From decomp**). The holder pivot is the hand, and each picture sits at
+  a fixed offset from it (y up): sword (0, +80), spear (0, +86.4), bow (+15.4, +57.3), axe (−3, +48), staff (0, +85), gun
+  front (−6, +18) under `gun_base`. In the atlas art, swords and spears are drawn upright, bows at about 35° and guns at
+  about 65°; axe and staff picture `_0` is the head only and the shaft is the handle pieces. Atlas folders by type: 1
+  sword, 3 spear, 4 bow, 5 gun, 6 axe, 7 staff; 2, 8 and 9 have none.
 - **Battle atlases:** `atlas/chara/battle/{front,back,wait_front,wait_back}/{front|back}<look>`: one Texture2D in ASTC
   6 × 6 (Unity format 50; 1024 × 1024 for 351 of 360 looks) and its Sprite objects (front about 52, back 48, wait 5 to
   11). Sprites have integer rectangles, pixels per unit 100 and centre pivots, except 36, 36, 171 and 101 sprites
-  (pivot (0, 1) with an offset, mostly wait atlases). Atlases are straight alpha (**reading**: one atlas checked: 27%
-  of fully transparent pixels carry colour). About 34 sprites per humanoid atlas are used by no unit clip.
+  (pivot (0, 1) with an offset, mostly wait atlases). Atlases are straight alpha (**Verified offline**,
+  2026-11-27: the shipped UI shader blends with One / OneMinusSrcAlpha after multiplying colour by alpha, all 1,440
+  checked atlases keep colour under zero alpha and no image has its own material; this replaces the earlier one-atlas
+  reading). About 34 sprites per humanoid atlas are used by no unit clip; across the looks checked, 12,562 of 12,621 such
+  sprites are named by [skill effect prefabs](special-attacks.md).
 - **Story atlas:** `atlas/chara/story/<look>` holds 1 to 12 sprites (460 × 680 up to 2048 × 2048) for 306 of 360 tracked
   looks; where each is shown is UI code that wasn't traced.
+
+### What a clip does besides switching sprites (2026-12, Verified offline)
+
+A converter that samples only the sprite switches misses these:
+
+- The body moves while one drawing is held. The 106-tick weapon attacks rise off the ground on a held walking drawing at
+  ticks 83 to 97 (up to 25 px in front view, 36 px from the back), and the damage clip shakes its one drawing by 2 to 5 px
+  about every 2 ticks.
+- The body sprite is drawn into the rectangle the clip gives (`m_SizeDelta`), not at its own pixel size. A few keys
+  squash or widen it by several percent.
+- Some wait atlases are tight-packed: the sprite's content is a crop placed by its padding inside a larger rectangle
+  (looks 265, 272, 292, 301, 306, 318, 388 and 405 among them). Stretching the crop draws it up to 1.9 times too wide.
+- Wait clips can draw more than the body: `back_parts` (hair) behind `chara_img` and `front_hand` over it, each with its
+  own switch times. A layer can also be present but never active.
+- The atlases hold separate `..._hand` drawings (attack sword, axe, damage, dash and others). Neither the prefabs nor any
+  clip checked references them; whether the client draws them is **Unknown**.
+
+### Monster timelines (2026-12, Verified offline)
+
+- **Lengths.** Over the 44 monster looks measured, `attack` plays 1 to 19 distinct drawings (97 to 176 ticks), `walk` 4
+  to 10 (21 to 49 ticks), and a cast is `magic_start` (2 to 10 drawings) **plus** `magic_end` (0 to 3 further drawings),
+  often 600 to 940 ticks. Reading only `magic_start` gives half a cast.
+- **Missing and one-drawing clips are real.** One look has only `front_magic_end`, another has no back magic clip, and a
+  few back walk or attack clips are a single "dead pose" drawing.
+- **One sprite, several pieces.** A body sprite can be several disconnected atlas pieces (a companion pod, sparks,
+  orbiting orbs). Keeping the largest connected region drops the rest. Take every piece whose centre is inside the
+  sprite's rectangle.
+- **Identify sprites by bundle and path id, not by name.** A prefab can depend on other looks' atlases that hold sprites
+  with the same names; a name lookup picks the wrong rectangle and sheet.
+- **Orientation.** Draw each source drawing upright as the clip does; don't inherit a rotation from the pose it replaces.
+- **Extra layers** beyond `chara_img`: a name sign held up in the cast, attack and hurt clips (look 20078, whose wait
+  and walk drawings have the sign painted in), small hand lights (20117, 20118) drawn from effect bundles, extra body
+  layers (`chara_img2`), and a white death flash `dead_img` that stays at alpha 0 outside the death clip.
+- **The body bobs** in some cast clips (up to 8 px) by moving the image, with no sprite change.
+
+### Size, shadow, feet and hover
+
+- The prefabs hold no unit scale: root and slot are scale 1 and the unit's controller has no scale or flip field.
+- The shadow is not the feet. Relative to the shadow, ordinary monsters' lowest pixels sit 4 to 16 px below, tall ones 22
+  to 35 px, floating ones 6 to 59 px above (**Verified offline**).
+- **There is no flyer flag.** No master table or controller field marks flying; hovering is drawn into the art. Lowest
+  body pixel relative to the shadow, front view, negative = floating: Tink (20011) stand −59, attack −74; Tink XENO
+  (20037) stand −30, attack −74; Surtr (20087) stand −7 but walk +7. A conversion needs a height per motion, not one per
+  character. All three land during the cast. In Disgaea 5 a flyer is `move_type` 1 on its character row plus art drawn
+  above the ground point.
+
+### Costumes and extra colours
+
+- A costume is its own `character` row and look ID (the costume looks seen for the main cast are IDs below 420), with its
+  own atlases and its own voice bank. No costume or model ID exists.
+- Extra colours are the `<id>_<n>` prefab and atlas variants (see Identity and Sprite swap above).
 
 ### Sprite names
 
@@ -179,6 +254,7 @@ installed ones, 3 sample packs differ by design). **Unknown:** how to regenerate
 | **Disgaea 5** | Outfits for D5 characters | Yes | **Community-reported**: D5 Mod Kit ships 175 outfits for 26 characters |
 | **Disgaea 5** | Monsters | Yes, by pose role: monster atlases are packed by size, so poses are matched by what the engine plays | **Community-reported** (Kit MONSTERS.md) |
 | **Disgaea 5** | Skills and passives | Mapped, not ported: of 337 personal skills, 17 exact D5 matches, 23 adapted, 267 lookalike, 30 omitted. Of 824 leader skills, 27 exact evilities, 623 closest | **Community-reported** (project mapping) |
+| **Disgaea 5** | Special attacks | Possible as baked 2D screen animations, with approximations: see [special-attacks.md](special-attacks.md) | **Verified in game** for two scenes; the rest offline only |
 | **Disgaea D2** | Costumes | Yes, in the D2 native port | **Verified in game** (port): two Etna outfits |
 
 The main mismatch: Disgaea RPG passives are **party-wide**; D5 has few map-wide evilities.
@@ -188,6 +264,13 @@ with cipher type 0 (no key) and decode with a second decoder as well (**Verified
 (`story`, `preview`) weren't traced, so whether any bank outside the tracked 360 is encrypted is **Unknown**.
 
 ## Sources
-2026-11-24 to 11-25 additions (prefabs, animation, placement, ground point, voice routing, sprite names): this project's source-format study of the JP client (bundle reads and traced client code), the D5 Mod Kit development fork's calibration against Disgaea 5 art, and a second-opinion review of the animation trigger rules.
-2026-11 additions (cut-ins, rebuild): the D5 Mod Kit development fork's cut-in measurements and importer docs (`docs/SOURCE_PREP.md`).
-D5 Mod Kit ([CLASSES.md](https://github.com/eraser4521/D5ModKit/blob/main/docs/CLASSES.md), [MONSTERS.md](https://github.com/eraser4521/D5ModKit/blob/main/docs/MONSTERS.md), [README](https://github.com/eraser4521/D5ModKit)); this project's DRPG mapping, art extraction and voice reports (2026-10); [SteamDB: Global Windows depot](https://steamdb.info/depot/1791621/).
+2026-11-27 to 12-19 additions (clip sampling, alpha, weapon holders, what clips move, monster timelines, ground and
+hover): this project's offline reads and engine-code tests, and the D5 Mod Kit development fork's import docs.
+2026-11-24 to 11-25 additions (prefabs, animation, placement, ground point, voice routing, sprite names): this project's
+source-format study of the JP client (bundle reads and traced client code), the D5 Mod Kit development fork's
+calibration against Disgaea 5 art, and a second-opinion review of the animation trigger rules. 2026-11 additions
+(cut-ins, rebuild): the D5 Mod Kit development fork's cut-in measurements and importer docs (`docs/SOURCE_PREP.md`). D5
+Mod Kit ([CLASSES.md](https://github.com/eraser4521/D5ModKit/blob/main/docs/CLASSES.md),
+[MONSTERS.md](https://github.com/eraser4521/D5ModKit/blob/main/docs/MONSTERS.md),
+[README](https://github.com/eraser4521/D5ModKit)); this project's DRPG mapping, art extraction and voice reports
+(2026-10); [SteamDB: Global Windows depot](https://steamdb.info/depot/1791621/).

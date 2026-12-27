@@ -140,6 +140,27 @@ The fact behind each gate is on the game pages; the ones with design lessons her
 - **Faces:** for D1 Complete the default is now the game's own HD faces, and a rebuild of the 59 in-scope packs changed
   only faces and the importer's accumulated bank differences.
 
+Gates added in November and December 2026, each from a fault that had already shipped (**Verified offline** unless noted):
+
+- **A scripted copy of the caster needs the motions too.** A skill that copies its caster draws the copy from the bank
+  of `sprite id + (last digit of the caster's bank id, when 1 or 2)`. A unique character whose sprite id ends in 1 or 2
+  can bind a three-motion companion bank, and the copy stands on screen drawing nothing (**Verified in game**). The
+  offset applies only to bank ids below 3000. Choose an art id whose bank does not end in 1 or 2, or is 3000 or above;
+  then the copy binds the main bank. Check the motions each copy plays.
+- **A merge must not revive a donor's dead child reference** ([anm](../formats/anm.md)).
+- **A monster unique needs its normal-attack event** at the number the game asks for
+  ([motion ids](../formats/motion-names.md#monster-normal-attacks-need-a-script-too)). A gate that only asks whether the
+  events exist passes when they sit at the wrong number.
+- **Every class colour slot needs its cut-in.** A class has ten; a source with six colours left the last four holding a
+  picture made from the standing sprite.
+- **Weapon mount keys are not attachments.** A cleanup that drops child keys with unknown motion ids also removed the key
+  that shows a unit's sword or bow (its number is a motion of the weapon model, not of the body). Compare every mount,
+  motion by motion, with the source.
+- **Monster banks of the source game may be usable as they are.** All 21 D1 Complete monster body blocks re-serialise byte
+  for byte through a D5 reader and writer. Ids D5 asks for that the body lacks or leaves empty need
+  filling, and D1 Complete numbers several jobs differently, so ids it does have may need another source motion
+  ([motion ids](../formats/motion-names.md#d1-complete-monsters-seven-jobs-moved)).
+
 ## Sharing built packs
 
 The kit can export every mod of a chosen game as one zip per mod plus a manifest (id, name, uid, version, requires, size,
@@ -177,3 +198,5 @@ SHA-256), and import such a folder.
 The D5 Mod Kit development fork (a fork of eraser4521's [D5 Mod Kit](https://github.com/eraser4521/D5ModKit), MIT; the source-prep tool, import gates and uid-derivation changes described here are fork additions, not upstream work): `docs/SOURCE_PREP.md`,
 `docs/SOURCE_FOLDER_DESIGN.md`, `docs/SHARING.md`, `docs/IMPORT_GATES.md`. This project's traced builds and review rounds,
 2026-11-17 to 2026-11-20.
+
+2026-12: later gates from the fork's `docs/IMPORT_GATES.md`.

@@ -37,6 +37,9 @@ This page says what that tells us, and what's still unknown.
   spear 12, bow 13, gun 14, axe 15, staff 16 in the main hand; 110 to 116 in the second hand) and the shared motions place it;
   a motion without that node draws no weapon (D4's motion 4047 has no gun node).
 - **Defend, victory and dying have no character motion** in the code paths searched; do not expect to override them by motion ID.
+- **Siblings:** the first file sibling is drawn on top ([assets.md](assets.md#how-the-game-draws-a-body-2026-11-offline)).
+- **Magichange is data:** group-10 rows in the monster's learnset plus one weapon item per character row
+  ([data.md](data.md#magichange)).
 - **Mesh parts:** a node whose `+4` word is 1 is drawn on four stored vertices, so an editor that treats it as a pivoted
   rectangle misplaces the part ([assets.md](assets.md#how-the-game-draws-a-body-2026-11-offline)).
 

@@ -64,10 +64,17 @@ file; faces of imported-game classes showed; the game re-pointed the vanilla `ch
 load; a unit hired afterwards got the next serial (12285). The Recruiter's Dismiss list did not offer the imported
 low-ID units (see [functions](functions.md#army-size-and-dismiss)).
 
-**Unknown:** a save and reload inside the game of a bank-written save, an attack by an imported-game unit, the base
-walker and followers, squad arrangement, and the use of a state table at `+0x881098` for imported uniques.
+**Save and reload** (**Verified in game**, D5 Mod Kit development fork, 2026-12-14): a unit moved out and back in with
+the bank loaded byte-identical to the file record, was saved by the game's own Save menu, and after a restart was still
+byte-identical.
+
+**Unknown:** an attack by an imported-game unit, the base walker and followers, squad arrangement, and the use of a
+state table at `+0x881098` for imported uniques.
 
 ## Sources
 
 D5 Mod Kit development fork: `docs/CHARACTER_BANK.md`; this project's offline round-trip tests and the live load of
 2026-11-13.
+
+2026-11-25 to 2026-12-26 additions: this project's offline tests, decompile reading and live tests of the D5 Mod Kit
+development fork.

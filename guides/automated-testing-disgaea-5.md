@@ -331,6 +331,26 @@ faulting instruction's address, its bytes, the old and new bytes, the registers,
 - A harness command that patches the kit's own helper files should do it through the pipeline's code-deploy step (which
   backs up, rolls back and checks the hash), not by hand-patching the installed copy.
 
+## Keeping builds, installs and tests cheap
+
+Measured on a 282-mod profile on a 16 GB Mac (2026-12; **Verified offline**, scratch copies of the game).
+
+| Problem | Fix | Effect |
+|---|---|---|
+| The installer held every mod file in memory (3.8 GiB of sprite members) | Read a file when its archive member is written; spill generated content past a budget to a temporary file; write one archive member at a time | Peak about 3.9 GiB, where the old code was stopped at 6.7 and 10.2 GB; installed archives byte-identical |
+| macOS keeps freed blocks counted in the process footprint (0.7 to 3 GiB here) | Start Python with `MallocLargeCache=0` (restart once if it is unset; it is read at process start) | One test-suite process fell from 9.9 GB to 4.0 GB after this and related fixes |
+| A rebuild redid identical slow steps (compression, script assembly) | Cache them on disk, keyed on the input bytes and the encoder's source; verify the stored hash on read | 282-mod build from about 185 s to 121 s without the cache and 78 to 89 s warm; all outputs identical |
+| Several heavy jobs at once exhausted memory | One lock for memory-heavy jobs on the machine; run tests in batches of files, one process per batch | No further forced stops in the measured runs |
+
+A build is deterministic here: two builds of the same profile gave identical hashes for all 6,615 outputs. That makes two
+cheap checks possible. A cache or speed change is proven by comparing hashes. An importer change is measured by building a
+control and a fixed version from the same inputs and looking only at the files that differ, which also shows any change
+nobody intended. Apply deletions to the staged result too, and treat a missing baseline as "unknown", not as a pass.
+
+Most importer changes can be answered without the game: record evidence from each live session and replay later versions
+against it, run the game's small functions in an emulator, and keep live runs for installs, freezes, final drawing and
+sound.
+
 ## Limits and open questions
 
 - Nothing here judges how a character *looks* or *sounds*; a person still does that, with the contact sheets and
@@ -352,3 +372,6 @@ This project's harness and test reports (2026-10 to 2026-11); the D5 Mod Kit dev
 this project's live-run reports; multi-caster, multi-target, counter-reaction and write-watch notes, 2026-11-21: the same. The remote-control idea follows
 [disgaea5autoplay](https://github.com/Grid487/disgaea5autoplay) by Grid487 (a scene registry and menu actions); the
 resident-placeholder and facility shortcuts follow Cryswar's Overlord. D5 Mod Kit is by eraser4521 (MIT).
+
+2026-12: build, install and test-memory measurements from this project and the D5 Mod Kit development fork's
+`docs/INSTALL_MEMORY.md` and `docs/BUILD_CACHE.md`.

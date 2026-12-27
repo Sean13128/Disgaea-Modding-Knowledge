@@ -216,30 +216,35 @@ checked by listening). The Disgaea RPG story art shows the same woman (matched b
 
 **More decoded fields (2026-11-24, Verified offline for the layout; meanings marked Community-reported come from the
 pg_disatools [CHAR.DAT page](https://github.com/ProgSys/pg_disatools/wiki/CHAR.DAT), the Disgaea PC record, whose summed
-offsets are off by one after the weapon block, so these were re-measured on the HD row).** No game code was read for these:
+offsets are off by one after the weapon block, so these were re-measured on the HD row).** Rows marked From decomp were read
+from the game's code in a later pass (2026-11-26):
 
 | Offset | Type | Field | Evidence |
 |---|---|---|---|
 | 0x47 | u8 | kind and gender: uniques 1 / 2, classes 11 / 12 human, 13 monster | Verified offline (pattern) |
-| 0x4B | u8 | jump | Community-reported + data |
+| 0x4A | u8 | learn speed | From decomp (PC `+0x42`) |
+| 0x4B | u8 | jump | From decomp (step rule `0x71000B46FC`) |
 | 0x4C to 0x52 | 7 × u8 | weapon growth: fist, sword, spear, bow, gun, axe, staff | Community-reported + data; unit against D5's mastery not proven |
 | 0x5C | u16 | immunity bit mask (values 0x00FF and 0x003F, else 0); bit meanings not decoded | Community-reported |
-| 0x66 | u16 | throw | Community-reported + data |
+| 0x66 | u16 | throw | Unknown (an earlier pass reported a reader near `0x7100016528`; a later one found none) |
 | 0x68 | u16 | description ID (member 47); 0 = none | Verified offline |
-| 0x7C | u16 | movement (slow giants 1 to 2); `+0x7A` is the other candidate | Community-reported; not code-verified |
-| 0x7E | u16 | movement class: 0 walk, 1 fly, 2 warp | Community-reported + data |
-| 0x8E | u16 | counter | data; meaning not code-verified |
+| 0x7A | u16 | experience scale (PC `+0x72`); **not** a second movement value | From decomp |
+| 0x7C | u16 | movement (slow giants 1 to 2) | From decomp (`0x71000B5978`, reach test `0x7100016528`) |
+| 0x7E | u16 | movement class: 0 walk, 1 fly, 2 warp | From decomp for the field (`0x71000B43F4`); the meaning of 2 is Community-reported |
+| 0x80 | u16 | default attack range (PC `+0x78`) | From decomp |
+| 0x8C | u16 | mana cost scale: creation cost = rank cost × scale / 10 (`0x710006D388`) | From decomp |
+| 0x8E | u16 | counter (test in `0x7100020794`) | From decomp |
 | 0x90 to 0xB7 | 20 × u16 | learned skill IDs (member 40 IDs) | Verified offline |
 | 0xB8 to 0xDF | 20 × u16 | learn levels | Verified offline |
 
 Bytes `+0x42, +0x46, +0x53, +0x88, +0x8A` are 0 in every row; `+0x62` (100), `+0x64` (20) and `+0x86` (10) are constant;
-`+0x48` has 11 values; `+0x82`, `+0x84` and `+0x8C` are rank-scaled and unread (candidates for HL, EXP or mana, **Unknown**).
-**Not in the row at all:** HL, EXP, mana, yield weight, crit, normal attack range, resistances, height, size, evilities
-(Disgaea 1 has none), voice and Magichange. **Languages:** the same row order and numeric block appear in member 42 (Japanese), 43
-(English, Shift-JIS), 44 (Chinese), 45 (Korean) and 46 (French), the 42/44/45 tables as UTF-16LE with a 216-byte stride (every
-field from `+0x44` sits 8 bytes earlier, type at `+0x3C`). Descriptions exist only in English (member 47) and French
-(`SUBDATA_FR.DAT` member 47); 46 of the 363 rows have a description that resolves. The PS4 copy's numeric tables (members 40
-to 45) are byte-equal to the Switch's.
+`+0x48` has 11 values; `+0x82` and `+0x84` (PC `+0x7A`, `+0x7C`) are rank-scaled and unread (**Unknown**). **Not in the
+row at all:** HL, fixed EXP or mana amounts, yield weight, crit, normal attack range, resistances, height, size,
+evilities (Disgaea 1 has none), voice and Magichange. **Languages:** the same row order and numeric block appear in
+member 42 (Japanese), 43 (English, Shift-JIS), 44 (Chinese), 45 (Korean) and 46 (French), the 42/44/45 tables as
+UTF-16LE with a 216-byte stride (every field from `+0x44` sits 8 bytes earlier, type at `+0x3C`). Descriptions exist
+only in English (member 47) and French (`SUBDATA_FR.DAT` member 47); 46 of the 363 rows have a description that
+resolves. The PS4 copy's numeric tables (members 40 to 45) are byte-equal to the Switch's.
 
 **Shared bodies (Verified offline).** Several rows draw another row's art: block 2610 serves Prism Blue and Yellow, Carter and
 the two Astro rows (palettes 1 to 5), 1130 serves Gatekeeper (palette 0) and Serra Winguard (5), 2500 Mid-Boss and Vyers, 2180
@@ -301,14 +306,18 @@ only inside skill choreographies (75 and 46 calls); **list 3 (2 calls) is the ca
 both calls sit in shared sub-events that skill events call (`2000015` from the Heal, Espoir, Braveheart, Shield and
 Magic lines, and `4009997`, the +50,000 variant of the skill event that `7100020794` picks when an Options flag is set);
 the offensive-spell helper plays list 1. **No list and no clip is a damage or death line**. Five characters carry a clip
-only in list 3 (Gordon, Jennifer, Vulcanus, Thursday, Dark Flonne); only Dark Flonne learns a spell that plays it
-(Mega Heal). The Heal line and the support lines play different voice categories on the caster in D5 (**Verified
-offline**, D5 scripts: Heal 9, Espoir and the support lines 8). The opcode is read at `7100098370` (**From decomp**,
-Switch v0); the join over the Switch `script.dat` frames 3,816 of 3,822 events. Monsters name one shared sound
-effect in all four lists. Some characters alias another's clips (Vyers uses Mid-Boss's, Dark Flonne uses Flonne's).
-Audio: Disgaea PC `DATA.DAT` → `VOICE01/02[_EN].PBD` (DSARC FL) → Ogg Vorbis 16 kHz. Clip names are identical in the
-PC, Switch (`.nlsd` type 8) and PS4 (`.nlsd` wrapping `VAGp` version 0x20001) editions. 15 of the characters this
-project imported have clips (5–11 each). **Verified offline**.
+only in list 3 (Gordon, Jennifer, Vulcanus, Thursday, Dark Flonne); only Dark Flonne learns a spell that plays it (Mega
+Heal). The Heal line and the support lines play different voice categories on the caster in D5 (**Verified offline**, D5
+scripts: Heal 9, Espoir and the support lines 8). The opcode is read at `7100098370` (**From decomp**, Switch v0); the
+join over the Switch `script.dat` frames 3,816 of 3,822 events. Monsters name one shared sound effect in all four lists.
+Some characters alias another's clips (Vyers uses Mid-Boss's, Dark Flonne uses Flonne's). Audio: Disgaea PC `DATA.DAT` →
+`VOICE01/02[_EN].PBD` (DSARC FL) → Ogg Vorbis 16 kHz. Clip names are identical in the PC, Switch (`.nlsd` type 8) and
+PS4 (`.nlsd` wrapping `VAGp` version 0x20001) editions. 15 of the characters this project imported have clips (5–11
+each). **Verified offline**. **Descriptions.** The u16 at row `+0x68` names a record in member 47: a u16 ID and 114
+bytes of text (English file: Shift-JIS full-width; `SUBDATA_FR.DAT`: UTF-16LE). There are no Japanese, Chinese or Korean
+descriptions, although five records of the English file hold Japanese text. Rows can point at another character's
+record, and many unique characters have none (**Verified offline**).
+
 The selector, record and bank layout (66 selector records, 205 clip records, banks in `start.dat` members 64, 66, 68 and 70, and the
 clip format) is on [functions.md](functions.md#sprite-and-animation-chain-switch-v0-2026-11-24-and-25). Twenty-five of the
 46 characters studied have no selector entry at all, and no code path was found that plays a line for damage, death or victory
@@ -328,7 +337,7 @@ the game files.
 - What Complete's extra 8 bytes per character row hold.
 - What decides Dark Flonne's colours (not `+0x49`, which is 0, and not `+0x48`); how the game reaches her own cut-in (block 32).
 - Which screen, if any, reads the older `start.dat` member 73 faces.
-- The meaning of `+0x82`, `+0x84` and `+0x8C`.
+- The meaning of `+0x82` and `+0x84`.
 - The unknown fields above; what `HABIT`'s 22 values mean exactly; `RMAPS` (random maps).
 
 ## Sources

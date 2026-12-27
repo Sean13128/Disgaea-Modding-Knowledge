@@ -10,12 +10,13 @@
 ## Sprite banks and what Disgaea 5 can hold (2026-11-16, Verified offline)
 
 Of the 2,301 D2 sprite members the D5 Mod Kit development fork reads, 2,249 come out the same as before its reader fix,
-4 changed (the 16-byte effect cell rows are now read 16 apart, as they are stored), and 48 hold **DXT5-compressed
-sheets** (1 byte per pixel). Palettes in D2 banks are kept whole (256 × 4 entries).
+4 changed (the 16-byte effect cell rows are now read 16 apart, as they are stored), and 48 hold **block-compressed
+sheets** (format 4, 1 byte per pixel; called DXT5 here until 2026-11-27, but the byte the game gives the GPU for
+format 4 is `0x87`, DXT2/3; **Verified offline**). Palettes in D2 banks are kept whole (256 × 4 entries).
 
 A scan of all 2,347 clean Disgaea 5 banks finds only texture formats 9 (3,402) and 0 (3,864) and only 256 × 1 ARGB32
 palettes (11,849). **Whether Disgaea 5 loads a 256 × 4 palette or a DXT5 sheet is Unknown** (not tested, and no source
-says it does); the converter therefore cuts a palette to its first 256 colours and refuses a DXT5 texture with a
+says it does); the converter therefore cuts a palette to its first 256 colours and refuses a format 4 texture with a
 clear message, so those 48 members need decoding to indexed or ARGB32 first. The importers' class hybrids were
 byte-identical before and after the change (10 checked).
 
@@ -38,8 +39,9 @@ Reading status as on [functions.md](functions.md#sprite-animation-and-cut-in-cod
   third path that isn't traced. (**From decomp**, reading.)
 - **Why "missing" motions:** for each humanoid pack, 109 to 113 of the 247 shared motion IDs (for example 2071, 2077,
   3071, 3077, 5031 and 10001 upward) exist in the source with cell keys and named parts, but the pack's bank has no clip
-  for them. That is a gap in the pack's own bank, not in the reader. What the game does when a motion ID is absent is
-  not traced (Disgaea 4 falls back to the first motion).
+  for them. That is a gap in the pack's own bank, not in the reader. When a motion ID is absent, the motion select
+  function takes the record's first motion, as Disgaea 4 does (**Verified offline**; an earlier version said this was
+  not traced).
 - **Motion IDs** are base × 10 + a facing digit (1, 2, 4, 7, 8; negative for mirrored); the digit rule is proven for
   the two selector forms on functions.md, the meaning of each base is an inference. Same ID does not mean same motion
   across games (identical timing and cell pattern for 1 of 60 D5/D2 pairs). Only 1 of 544 distinct D2 humanoid cells
@@ -65,6 +67,26 @@ action (details: [functions.md](functions.md#special-attack-scenes)). Rewriting 
 (**Verified in game**, D5 exe `f789ddb7`, control crashed 3 of 3, fixed packs ran on ten classes). A scan of the clean
 Disgaea 5 banks found every count between 16 and 256.
 
+## Porting a body to another engine (2026-11 to 12)
+
+**Verified offline** unless marked.
+
+- **Humanoid stance:** the shared stance motions 1001 and 1007 are stubs that start the body bank's own 6001 and 6007.
+  Compare or copy the body's tracks, not only the shared ones.
+- **Draw D2 nodes as D2 does:** D2 visits a node's children even before the node's first key. The D5 Mod Kit's D5
+  evaluator hides the children of a node that has keys but none active (not checked in the running game). One unique's
+  sword went missing for ten frames this way; an identity key at time 0 on the group node fixed it.
+- **Empty slots:** nodes 21 and 31 and unarmed weapon slots draw nothing in D2. A converted bank that still points
+  them at body cells shows stray pieces above the head.
+- **Weapon nodes 11 to 16 and 111 to 116:** a key's flag high byte 1 shows the weapon and 2 hides it. Its parameter
+  is a motion of the **weapon model** (1, 11, 101, 201, 211 and so on), not of the body bank. A converter that clears
+  "attachments with no matching animation" removes these show keys, and the weapon disappears in the weapon-skill
+  motions. Disgaea 5's own humanoid block has such keys too.
+- **Foot line:** D2 places cells around the record origin, and stand frames put the feet 6 to 35 pixels below it,
+  depending on body size. Disgaea 5's humanoid stands put the feet a median 10 pixels below the unit's ground point
+  (160 units). Move the stand onto the line of the D5 unit it is built on. If the drawing sits under a scale node,
+  divide the shift by that scale.
+
 ## Cut-ins and face icons
 
 **Verified offline** (cut-in rule proven against the recompiled game function over 3,906 cases) unless marked.
@@ -80,11 +102,13 @@ Disgaea 5 banks found every count between 16 and 256.
   How the D5 screens draw a narrower strip in a 336-wide texture hasn't been looked at in game (**Unknown**).
 - **Face icon:** row `+0x19E` is a selector; the game picks an atlas (`0x149C88`) and a row from tables in the
   executable (`0x149CF0` to `0x149E38`), the column is the rank, and the cell is 96 × 96 (`0x149E80`, `0x15AD84`)
-  (**From decomp**, reading). The atlas files are `wf_unique1`, `wf_unique2`, `wf_human`, `wf_monster` and
+  (**From decomp**, reading). For class ranks the atlas is `wf_monster`, the row is selector ÷ 10 − 201 and the column
+  is the rank (0 to 5): all 24 class-rank faces checked match exactly one cell there (**Verified offline**). Selector
+  9999 means no face (76 of 558 rows). The atlas files are `wf_unique1`, `wf_unique2`, `wf_human`, `wf_monster` and
   `wf_other` (`.lzs` in `START.dat`, `txf` ARGB32, 384 or 864 wide); that the selector binds to these names is an
   inference (the names appear in neither executable).
-- **Texture formats beyond 9:** 48 members hold DXT5 sheets (format 4). None is a character body or cut-in bank. Whether
-  Disgaea 5 loads DXT5 or a 256 × 4 palette is **Unknown**, as above.
+- **Texture formats beyond 9:** 48 members hold format 4 (DXT) sheets. None is a character body or cut-in bank. Whether
+  Disgaea 5 loads DXT or a 256 × 4 palette is **Unknown**, as above.
 
 ## Compatibility with other games
 
@@ -94,5 +118,8 @@ Disgaea 5 banks found every count between 16 and 256.
 | **Disgaea RPG** → D2 | Costumes | Yes, in the native port | **Verified in game** (port): two Etna outfits |
 
 ## Sources
-2026-11-20 to 11-25 additions (sprite banks, cut-ins, palette counts): the D5 Mod Kit development fork's source-format work on the 1.40 executable and its live capture of the palette overrun.
-D5 Mod Kit development fork `d5lib/dd2source.py`; [Disgaea D2 native port](https://github.com/Sean13128/disgaea-d2-recomp) `tools/d2_anm.py`, `tools/d2_face_atlas.py`; this project's prior-art assessment (2026-10-26).
+2026-11-26 to 12-26 additions (absent motions, texture format 4, class face cells, porting notes): this project's
+offline tests. 2026-11-20 to 11-25 additions (sprite banks, cut-ins, palette counts): the D5 Mod Kit development fork's
+source-format work on the 1.40 executable and its live capture of the palette overrun. D5 Mod Kit development fork
+`d5lib/dd2source.py`; [Disgaea D2 native port](https://github.com/Sean13128/disgaea-d2-recomp) `tools/d2_anm.py`,
+`tools/d2_face_atlas.py`; this project's prior-art assessment (2026-10-26).

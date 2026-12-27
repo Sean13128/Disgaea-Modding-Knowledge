@@ -131,6 +131,20 @@ learned. **Unknown:** how many donor ids are reachable in play.
 - **Removing a port doesn't clean saves.** Restoring vanilla archives doesn't make a save that holds a ported unit safe;
   keep the mod installed for that save or go back to a save from before the port.
 
+## Porting a later game's abilities back into Disgaea 5
+
+From giving imported D5 characters their Disgaea 7 kits (2026-12; **Verified offline**, not seen in game):
+
+- A large pack set can fill D5's learned-evility bitmap. Making the new evilities **innate** (a unit has four innate slots,
+  `char.dat` evility 1 to 4) costs no bitmap position and moves no save data.
+- Label every rule exact, adapted or not implemented, and write the in-game text from what the D5 rule does, not from the
+  source text. In one set of 48 evilities: 20 exact, 21 adapted, 7 not implemented.
+- Some conditions have no D5 input (squads of a kind, stage-clear counts, a belt slot). Substituting is a design change:
+  say so.
+- Pin outfits and alternate forms to their old values first, or they inherit the new kit.
+- Check for the same person under another name or game before adding a kit: a Disgaea RPG entry with a familiar name may be
+  a different character.
+
 ## Sources
 Also: D5 Mod Kit development fork `docs/D4_BODY_IMPORT.md`, `docs/D4_UNIQUE.md`, `docs/D4_EXPANSION.md`.
 D5 Mod Kit (CLASSES, OUTFITS, CHARACTER_STUDIO docs) and its development fork's D4 import docs; this project's

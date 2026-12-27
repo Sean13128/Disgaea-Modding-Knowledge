@@ -57,11 +57,21 @@ From the public loader's source (`modloader-d7/src/win.rs`; **Verified offline**
 - So the two rules point in opposite directions. To make a compatibility mod win both ways, put its files in a folder
   that sorts last and its table patches in a folder that sorts first, or avoid overlapping at all.
 
+## Saves that hold mod content
+
+**A save holding a character whose class the installed game does not know crashes it.** Saves made with a mod that adds
+characters crashed an unmodded build 27310828; removing those characters from the save (their equipped items moved to the
+bag, squad lists cleaned) made the saves load (**Verified in game**, 2026-12). Keep a pre-mod save, and expect a game update
+to break hook-based mods until they are updated.
+
 ## Open questions
 
-- Save format, and what happens when a save with mod content loads without the mod.
+- Which other mod content in a save (items, evilities, skills) is also fatal without the mod. Save layout:
+  [data.md](data.md#save-data).
 
 ## Sources
 
 - [Makai Kit](https://github.com/HybridEidolon/makaikit) by HybridEidolon.
 - [D7 beta post](https://reddit.com/r/Disgaea/comments/1q2dj5n/disgaea_7_overlord_edition_mod_beta/) by Cryswar (Aryuto on Reddit).
+
+2026-12: the save crash is from this project's own saves.

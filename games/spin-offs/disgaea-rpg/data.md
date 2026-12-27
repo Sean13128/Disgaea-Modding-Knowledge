@@ -26,7 +26,7 @@ The closest thing is the **leader skill**: a per-character, party-wide passive.
 | `potentialkind`, `potentialkindrank` | 3, 2,250 | Stat-growth potentials | VERIFIED |
 | `potentialclass`, `potentialclassrank`, `potentialclasscondition` | 6, 36, 108 | Advancement classes (King, Pawn, Rook, Bishop, Knight, Queen) | VERIFIED |
 | `characterclassname` | 4,620 | Class titles per character and rarity | VERIFIED |
-| `characterintroduction` | 644 | Roster blurbs | VERIFIED |
+| `characterintroduction` | 644 | Introduction cards shown in story scenes (not the profile screen's text, see below) | VERIFIED |
 | `characterboost`, `boost` | 1,509, 34 | Timed event buffs | shape VERIFIED |
 | `equipmenteffect*`, `weaponeffect*`, `innocent*` | 31–488 | Equipment and innocent effects | shape VERIFIED |
 
@@ -122,15 +122,31 @@ stat, element resistances `attr_fire`, `attr_water`, `attr_wind` and `attr_star`
 `weapon_mastery_rank_1` to `_9` (ranks 0 to 10 for the nine weapon types of the table above). No D5 mastery or
 resistance table is defined by these fields; mapping them onto Disgaea 5's scale is an adaptation, not a source fact.
 
-**Profile text.** `characterintroduction` (644 rows) is the roster profile: `id` is the card, `img_id` the character ID,
-`name`, and a `description` of 1 to 15 lines (up to 216 characters). Of the 146 base characters the project tracks,
-122 have a usable profile; of the other 24, 21 have no row with their ID, 2 have a row that names another character
-and 1 holds placeholder text. 39 characters have two to four rows with different text, so "the" profile of a card is a
-choice. The other text-bearing masters are `characterintformation` (20 rows of short story hints), `charactersubinfo`,
-`charactername`, `characterstory`, `characterstorytalk`, `guestcharacter`, `help` and `collaborationtext`; none holds
-a per-character profile. The JP client has Japanese only: there are no per-language columns, so any English names,
-titles or profiles come from outside the client (the community wiki above), which is why the title section lists so
-few.
+**Profile text: two different Japanese texts per character** (corrected 2026-12-19; an earlier version of this page
+called `characterintroduction` the roster profile).
+
+| Text | Shown on | Key |
+|---|---|---|
+| `character.description` | the character profile screen, with name and voice actor | the character ID |
+| `characterintroduction.description` | the introduction card in a story scene | the story line's card `id`; `img_id` is the picture shown, and 9xxxx values are story-only images, not look IDs |
+
+(Which screen reads which: **From decomp**. The rest: **Verified offline**.) `character.description` is 2 to 3 lines
+(52 to 67 characters) and is filled for 144 of the 146 characters this project tracks. The card is 1 to 15 lines (up to
+216 characters), with 1 to 4 cards per character. Where both exist (122), they differ for 119. A card matched by `img_id`
+needs a name check: some rows name another character or hold placeholder text, and some characters' cards sit under a
+story-only `img_id`, found only by exact name. Only one of the 146 (Colossal Prinny Blue, 60019) has no text in any table.
+`characterintformation` (20 rows) is a set of short story hints; `charactersubinfo`, `charactername`, `characterstory`,
+`characterstorytalk`, `guestcharacter`, `help` and `collaborationtext` hold no per-character profile. The JP client has
+Japanese only.
+
+**Community English profiles.** **Community-reported:** the [Disgaea RPG Wiki](https://disgaea-rpg.fandom.com/) has a
+`JP/Character/<id>` page per character, filled from two community translation tables, `Template:Enum/JP/Bios` (key: the
+ID) and `Template:Enum/JP/Titles` (key: ID × 10 + rarity). Its bios translate `character.description`, not the story
+card. The newest characters have no entry.
+
+**Fields that don't exist.** No move, fly or hover field is in `character` (72 fields) or any other table; see
+[assets.md](assets.md#size-shadow-feet-and-hover). Of 759 unique characters, 205 have rank 0 on all seven ordinary
+weapon types (monster types with only the two monster ranks).
 
 ## Class titles (English names)
 
@@ -171,7 +187,11 @@ Bank layout and cue names: [assets.md](assets.md).
 - What `pos_x`, `pos_y`, `scale_x` and `scale_y` on the `character` master are for; nothing in the traced battle code reads them.
 
 ## Sources
-This project's Disgaea RPG table extraction report (2026-10-27).
-2026-11-23 to 11-25 additions (`character` fields, profile text): the D5 Mod Kit development fork's and this project's offline reads of the JP masters.
-2026-11 additions (`leaderskill` values, skill tables, voice folders): D5 Mod Kit development fork `docs/EVILITIES.md`, `docs/IMPORT_GATES.md`, `docs/SOURCE_VOICES.md`.
-2026-11-12 to 11-20 additions (potential type and weapon conditions, more effect codes, class titles, passives in Disgaea 5): the D5 Mod Kit development fork's offline reads of the JP masters, its kit docs, and the community wiki cited above.
+2026-12-19 correction (profile text), wiki bios and the absent fields: this project's offline reads of the JP masters,
+the D5 Mod Kit development fork's `docs/DRPG_TEXT_SLOTS.md`, and the community wiki cited above. This project's Disgaea
+RPG table extraction report (2026-10-27). 2026-11-23 to 11-25 additions (`character` fields, profile text): the D5 Mod
+Kit development fork's and this project's offline reads of the JP masters. 2026-11 additions (`leaderskill` values,
+skill tables, voice folders): D5 Mod Kit development fork `docs/EVILITIES.md`, `docs/IMPORT_GATES.md`,
+`docs/SOURCE_VOICES.md`. 2026-11-12 to 11-20 additions (potential type and weapon conditions, more effect codes, class
+titles, passives in Disgaea 5): the D5 Mod Kit development fork's offline reads of the JP masters, its kit docs, and the
+community wiki cited above.

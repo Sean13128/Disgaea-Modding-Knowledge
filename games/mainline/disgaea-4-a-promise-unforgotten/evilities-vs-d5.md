@@ -239,7 +239,7 @@ without the rule. Live results are single reads, not statistics.
 | 836 | Vanishing Cat | Facing values and ties proven | Target facing changed after her hit (one shot, qualified); overwritten 1.1 s later by its own move | Tie rules and zero distance now match D4 |
 | 864 | Base Hospital | Per provider per round | Benched units gained 5% of max HP and SP; deployed and dead units did not; no change without a Medic | Only the player side's providers fire; D5's recipients are limited to the player roster |
 | 820 | Physical Malice | — | Battle table 9 → 10 → 11 → 12 units, one per round, all on team 4; no growth without the holder | |
-| 802 | Self-Destruct | — | At 10% HP the holder was hit, exploded, was defeated, and an adjacent enemy was defeated; a control unit did not explode | Not run: a hit well above 10% |
+| 802 | Self-Destruct | — | At 10% HP the holder was hit, exploded, was defeated, and an adjacent enemy was defeated; a control unit did not explode | Not run: a hit well above 10%. Players report the trigger as HP below 10%, a blast of radius 2 and damage of 50% of the unit's current HP (**Community-reported**: [Battle Suit](https://disgaea.fandom.com/wiki/Battle_Suit), Disgaea wiki) |
 | 115 | Miasma of Silence | Not built | — | Seven D4 consumers; the D5 "may this unit use this skill" check has four callers and a mapping from D4's special skills to D5 skill classes is not established |
 
 Not read in a battle by this work: Unlosing Mode, Friends' squad count, Roc, Nagi's magnitude, and Chief against a

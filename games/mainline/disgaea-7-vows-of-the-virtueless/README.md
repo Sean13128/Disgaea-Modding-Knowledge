@@ -1,7 +1,8 @@
 # Disgaea 7: Vows of the Virtueless
 
 - **Released:** 2023 · **Developer/publisher:** Nippon Ichi Software / NIS America
-- **Versions covered here:** PC (Steam app 2250600, build 13254462). Switch, PS4/PS5 and the Complete edition aren't covered
+- **Versions covered here:** PC (Steam app 2250600, build 13254462; some notes are for the December 2026 build 27310828
+  and say so). Switch, PS4/PS5 and the Complete edition aren't covered
 - **Modding status:** good. A mod loader (Makai Kit) exists, with JSON table mods
 - **Research on hand:** Strong
 
@@ -38,7 +39,7 @@
 
 ## Open questions
 
-- Save format; byte formats of models, textures and maps.
+- Meaning of most save fields ([layout](data.md#save-data)); byte formats of models and maps.
 
 ## Sources
 See each page.

@@ -92,6 +92,37 @@ is the game writing through a NULL record: Disgaea 5's effect model arena holds 
 Restarting the game resets it. See [automated testing](automated-testing-disgaea-5.md#a-slot-count-probe-for-resource-limits)
 (**Verified in game**, build B).
 
+## What works under Wine but breaks on native Windows
+
+Mods developed on macOS or Linux should check these. Players hit all of them with releases of a mod tool; the causes and
+fixes were proven offline, without a Windows machine (D5 Mod Kit 1.6.3 to 1.6.6, **Community-reported** by players, fixes
+in the [D5 Mod Kit development fork](https://github.com/Sean13128/D5ModKit)).
+
+| Symptom | Cause | Fix | Label |
+|---|---|---|---|
+| Install stops with "Access is denied" (WinError 5) on an archive | Windows will not replace a file any process holds open, including the tool's own reader; Wine allows it | Close your handles before replacing; retry briefly for antivirus locks; fall back to patching in place with a recorded intent | **Verified offline** |
+| The game crashes on every save and no save loads | Retail `disgaea5.exe` allows random load addresses (DllCharacteristics `0x8160`). Windows relocates it; Wine loads it at `0x140000000`. Code added by a patch held absolute game addresses that no relocation entry covers | Clear DYNAMIC_BASE (`0x40`) and HIGH_ENTROPY_VA (`0x20`) in the patched exe | **Verified offline** |
+| The same crash with "Force randomization for images" (mandatory ASLR) on | That setting relocates the exe anyway | Make added code relocatable: RIP-relative addressing, or add the load difference to every stored address | **Verified offline** |
+
+No native Windows test was possible for these fixes. Simulate the refusal or the relocated base in a test, and say in
+release notes that Windows was not tried.
+
+## Running a game in a container on Linux, for tests
+
+Steam in a streaming container (here [Wolf](https://github.com/games-on-whales/wolf) with Moonlight) can serve as a
+second test machine (**Verified in game**, 2026-11, Disgaea 4 Complete+ and Disgaea 5 under Proton Experimental):
+
+| Need | What worked |
+|---|---|
+| Launch | `steam steam://rungameid/803600` (D5) or `1233880` (D4), run inside the container as the Steam user |
+| Screenshot | `grim` captures the whole compositor output. One shot at a time; use a `Present` hook for frame recording |
+| Input | A virtual gamepad made with uinput and hot-plugged into the container. Disgaea 4 ignored injected keyboard events. Short presses (about 0.06 s) move one row; long ones repeat |
+| Memory | `/proc/<pid>/mem` as the same user reads and writes the game without extra privileges |
+| Traps | The Steam overlay silently disables input while active (see the game's Steam log). Disgaea 4 sometimes stalls or crashes in its opening movies; retry if there is no title after 4 minutes. A newly paired streaming client gets its own empty Steam home |
+
+Run one Steam game at a time on one account, back up saves first, and keep mods off a library that someone else also plays
+from.
+
 ## Saves and settings under Wine / Proton
 Saves live in the prefix's Windows `AppData\Roaming` folder (e.g. Proton: `steamapps/compatdata/<app id>/pfx/`). See
 [saves](../formats/saves.md) for each game's path.
@@ -106,3 +137,6 @@ Saves live in the prefix's Windows `AppData\Roaming` folder (e.g. Proton: `steam
   options) (**general Wine practice**, not checked per game).
 - Python-based tools and readers run anywhere Python does; point them at the game folder inside the
   prefix or Steam library.
+
+2026-12: the Windows notes are from the D5 Mod Kit development fork's `docs/WINDOWS.md`; the container notes are from
+this project's tests.
