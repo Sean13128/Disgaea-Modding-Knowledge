@@ -255,6 +255,17 @@ Limits: while one thread single-steps, the page is writable for every thread (an
 writes done by the OS on the game's behalf return an error instead of faulting; each write costs two exceptions. The page
 holding the heap handle has no routine writers (0 faults in 168 s of battle), which makes it a good canary.
 
+## Traps found 2026-11 to 2026-12
+
+| Trap | What happens | What to do |
+|---|---|---|
+| Writing only a unit's weapon ID and category in memory | The attack scene hung (**Verified in game**, D5 Mod Kit development fork) | Copy the whole 600-byte equipment record, before the unit deploys |
+| A new monster on a `char.dat` ID of 2000 or below | It does not play its own attack ([functions](functions.md#monster-normal-attacks)) | Hook the lookup, or use an ID above 2000 from the start |
+| Art number ending in 1 or 2 | Caster copies in skills can draw nothing ([assets](assets.md#which-bank-a-skills-copy-of-the-caster-uses)) | Use a number ending in 0 or 3 to 9 |
+| A new character copied from a donor row | It keeps the donor's Overload (`+0xCC`) and random-name code (`kind_gender`) | Set both |
+| Deleting a mod that another mod's outfit borrowed from | The outfit keeps evility, skill and voice IDs that no longer exist. The development fork now warns in the delete question and in the install log (2026-12); older builds install them silently | Check references before deleting |
+| Adding rows to `SPC_Shop.dat` | The shop holds exactly 26 rows ([functions](functions.md#special-content-how-dlc-characters-arrive)) | Hook the screen instead |
+
 ## Save notices
 
 - The Kit's "this save needs a disabled mod" notice appears only when a roster unit's class (`+0x2E04`) has no
@@ -289,3 +300,6 @@ Full list of ID ranges in use: [id-registry.md](id-registry.md).
 - [Disgaea Unleashed](https://steamcommunity.com/sharedfiles/filedetails/?id=2926099213) (ninakoru): stat cap and install method.
 - [disgaea5autoplay](https://github.com/Grid487/disgaea5autoplay) (Grid487): proxy-DLL method.
 - Limits added 2026-11: this project's research, published in the D5 Mod Kit development fork's `docs/IMPORT_GATES.md`, `docs/EVILITIES.md`, `docs/CHARACTER_BANK.md`, `docs/ANM.md`, `docs/EXE_ANALYSIS.md` and `docs/CLASSES.md`; the November 11–20 additions are from this project's reports on the arena, sub-class, freeze and patch-safety work.
+
+2026-11-25 to 2026-12-26 additions: this project's offline tests, decompile reading and live tests of the D5 Mod Kit
+development fork.

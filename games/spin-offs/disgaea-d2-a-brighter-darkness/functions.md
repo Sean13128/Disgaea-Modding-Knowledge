@@ -12,7 +12,7 @@ own game and isn't published, but the ports' hooks name guest functions in the 1
 
 | Guest address (1.40) | Role | Evidence |
 |---|---|---|
-| `0x001840E0` | TXF texture decode (receives the file + 4 bytes, after the `txf\0` magic) | **From decomp** (port tools) |
+| `0x001840E0` | NIS LZS decompressor: used for `txf` textures (file + 4 bytes) and for every `anm*.lzs` member (all 2,056 give the reader's bytes) | **Verified offline** |
 | `0x000A8FE0` | Temporary actor constructor caller, used when a skill spawns a stand-in actor | **Verified in game** (port: costume shows during Prinny Raid) |
 | `0x000E849C` / `0x000E83BC` (called first by `0x00295EF8`) | Controlled-actor teardown / rebuild | **Verified in game** (port: live costume switch in the castle) |
 | `0x0034FE34` / `0x0034F8D8` | Table binder (`{count, rows}`) / class-row lookup by ID (1.00: `0x003400E4` / `0x0033FBB8`) | **From decomp** |
@@ -61,35 +61,15 @@ units on the base panel or dead units count.
 Skill animations are scripted. In `script.dat` each event is a small program; the root event of a skill is
 `12000000 +` the skill ID (native table at `0x1FDAC0..0x1FDAD8`).
 
-- **Same language as Disgaea 4's scenes, in PS3 byte order** (**Verified offline**, 2026-11-20, from the D5 Mod Kit
-  development fork's DD2 reader). 490 of the executable's 500 typed command registrations have exactly Disgaea 4's
-  operand widths; the other 10 are sound and voice commands with wider sound IDs. Six are custom forms that
-  Disgaea 5 frames the same way. Operands are tagged slots (a literal of the declared width, or a 16-bit variable).
-  12,707 of 12,710 events frame and parse with the Disgaea 4 reader; the three that don't contain commands no special
-  uses.
-- **Actor numbering follows Disgaea 4:** caster 1064, main target 151, area targets 160–191, "every target" 202,
-  scene-created actors from 1000. Damage is a per-hit command plus one finalizer per scene.
-- **The scenes are DD2's own.** For the 34 skill IDs that exist in both Disgaea 4 and D2 with a scene, the traced
-  command streams differ in all 34.
-- **Static conversion works; capture was not needed.** Offline, the 59 D2 specials that Disgaea 5 ports as
-  stand-ins (58 distinct source skills) go through the same converter as Disgaea 4's
-  ([D4 functions](../../mainline/disgaea-4-a-promise-unforgotten/functions.md)): 57 convert, 55 pass every offline
-  gate (single-target and every 2..n-target body, occupancy, timeline, skill budget, used IDs) and are staged.
-  Two converted attacks are held by gates (a scene that puts the target on a panel ID the converter can't map; two
-  caster motions missing from the D2 bank), and two don't convert (one waits on variables the engine, not the script,
-  writes, and its writer wasn't found; one has no scene in D2 1.00 at all).
-- **Rules the conversion needed:** a call to an event D2 doesn't ship does nothing (the search returns −1 and starts no
-  thread); a later finalizer on an already-finalized target is dropped; clones of an absent area target are absent;
-  writes to a variable nothing reads are accepted. Each was tested on real bytes with a negative control.
-- **Scene-created actors:** 185 across the 55 scenes. 35 get a visible Disgaea 5 look (a same-name D5 character, a copy
-  of the target, a weapon dummy); 150 are invisible helpers (D2 event sprites and item looks that D5 has no look for).
-- **Voice and sound:** a scene's "voice by actor" calls carry over (904 calls in 44 scenes), routed through the voice
-  column mapping on the [data page](data.md#voices). Voice by clip ID (98 calls) and sound effects (3,899 calls) do not:
-  no map from D2's clip or effect IDs to Disgaea 5's exists.
-- **Size:** the combined `script.dat` with the D2 and D4 packs is 41.7 MB and 23,176 events, 3.9× vanilla; **boot with
-  that size is Unknown** (not run).
-- **Capturing from the running game was weighed and skipped:** it would only give one facing, one target count and one
-  random draw per cast, and needs the same conversion. It is useful as a timing oracle.
+Details (commands, what NIS changed in its own D5 ports, actors, voices, how to watch a scene) are on
+[special-attacks.md](special-attacks.md). In short:
+
+- **Same language as Disgaea 4's scenes, in PS3 byte order** (**Verified offline**). Operand widths were confirmed from
+  D2's own command registrations (**From decomp**).
+- **Static conversion works.** An offline run over the 59 D2 specials that Disgaea 5 ports as stand-ins converted 57,
+  and 55 passed every offline gate (2026-11-20).
+- **Sound effects port better than first thought (corrected 2026-12):** NIS's own D5 ports keep D2's effect ID in most
+  cases and scale the volume. An earlier version of this page said no map to D5's effect IDs exists.
 
 **The crash seen with one converted attack was not caused by the special-attack set (updated 2026-11-21; replaces the
 earlier note that the cause was Unknown and the Disgaea 4 set "at risk, not cleared").** A converted Shark Dragon
@@ -121,8 +101,25 @@ available to the fork ran any function).
 | `0x107AB4`, `0x109350` | Cut-in bank number (see [assets](assets.md#cut-ins-and-face-icons)) | **Verified offline** (3,906 cases) |
 | `0x2F92E8`, `0x2F903C` | Voice selector and clip-route lookups (below) | **Verified offline** (23,642 cases) |
 | `0x182F1C`, `0x183084` | Archive lookup: scan the registered packs from the last back to the first, take the first name match | **Verified offline** (test with a broken variant) |
-| `0x29804` (`0x1F26C`, `0x2A25C`) | Body loader: bank number = body + offset | reading |
-| `0x2F19D0` (copy `0x2F3094`) | Per-node draw: builds a `0xC0`-byte record on a global queue (flush `0x2ED140`, sprite draw `0x2DC710`) | reading: it compiles but was not run, because it needs a loaded record and tree that nothing offline builds |
+| `0x29804` (`0x1F26C`, `0x2A25C`) | Body loader: bank number = body + offset. Most callers pass offset 0; `0x1F26C` returns 0 or 1 (70,308 cases match); three sites pass 4; 2 and 3 are never asked for. While the bank is still loading, the unit uses record body + 4 | **Verified offline** |
+| `0x2E5B64` (`0x2CB4E4`, `0x2CBAEC`) | Bank loader: builds one 0x7C-byte record per animation block | **Verified offline** |
+| `0x2F19D0` (copy `0x2F3094`), entry `0x2EE168` | Per-node draw: builds a `0xC0`-byte record on a global queue (flush `0x2ED140`, sprite draw `0x2DC710`) | **Verified offline** (2026-11-27: run on real banks, 1,635 records, 0 mismatches in order, cells and blend class). The sort at `0x39BF38` is not read |
+
+**What the run added (2026-11-27, Verified offline):**
+
+- A node with the mesh flag takes its four corners from the pivot table. A flip on a plain node mirrors the picture
+  inside its own rectangle. While a key interpolates, the pivot moves toward the next key's pivot.
+- A named node whose slot is empty draws nothing.
+- **There is no page bound check.** A cell whose page is past the bound bank's pages is still submitted, and the code
+  then reads through a cleared pointer (the read is **From decomp**). The shared humanoid motions use pages up to 16,
+  while body banks hold 9 to 11: 12 shared motions ask for a missing page on a 9-page body, 3 on a 10-page body.
+- Key mode byte `+3` values 3 to 6 select curved paths and other curves (not decoded). None occurs in the shared
+  humanoid record or in the 12 bodies checked; other banks use them.
+
+**Equipment binding (1.40, From decomp):** `0x1DC14` (called from the item-equip code near `0xAA7A0`) takes the item's
+type byte and binds the item's own art (`0x1DB30`) to the one matching slot among body slots 1 to 8 (node IDs 10 to 17)
+and 11 to 17 (110 to 116), clearing the others (`0x1DAB4`). So a weapon node draws only when an item of that type is
+equipped, and an unarmed unit binds nothing.
 
 **Draw details read from `0x2F19D0`** (reading): a non-zero cell byte `+6` negates the local x, `+7` the y; cell byte
 `+5` selects a blend class (2, 3 and 4 map to themselves, anything else is 1); cell `+4` (u16) and `+16` (byte) are
@@ -164,5 +161,9 @@ direct-play command that names a clip ID and bypasses the selector (339 calls in
 - Whether the executable's unit-liveness filters count base-panel or dead units for the angel and flat counts.
 
 ## Sources
-[Disgaea D2 native port](https://github.com/Sean13128/disgaea-d2-recomp) tools and reports (Sean13128); D5 Mod Kit development fork `d5lib/dd2source.py`.
-2026-11-11 to 11-20 additions (scene conversion, evility helpers, angel / flat tests, voice call map): the D5 Mod Kit development fork's DD2 scene reader and converter, its offline test runs on the decrypted executable, and static call-site surveys. **Verified offline** unless marked.
+[Disgaea D2 native port](https://github.com/Sean13128/disgaea-d2-recomp) tools and reports (Sean13128); D5 Mod Kit
+development fork `d5lib/dd2source.py`. 2026-11-11 to 11-20 additions (scene conversion, evility helpers, angel / flat
+tests, voice call map): the D5 Mod Kit development fork's DD2 scene reader and converter, its offline test runs on the
+decrypted executable, and static call-site surveys. **Verified offline** unless marked. 2026-11-26 to 12-26 additions
+(draw run, equipment binder, body offsets): this project's offline tests of the recompiled 1.40 code and static reads of
+the executable.

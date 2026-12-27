@@ -18,6 +18,7 @@
 | [INDEX.md](INDEX.md) | Files, archives (NSAC v2), leftovers |
 | [data.md](data.md) | `char.dat`, evilities, skills, help text, voice tables |
 | [functions.md](functions.md) | Evility and damage code (Aegis), skill event path, script commands |
+| [special-attacks.md](special-attacks.md) | Special-attack scenes: how D4 plays them and where Disgaea 5 differs |
 | [evilities-vs-d5.md](evilities-vs-d5.md) | 195 D4 evilities mapped to their Disgaea 5 twin or rebuild |
 | [modifiable.md](modifiable.md) | What's known and unknown about changing D4 |
 | [assets.md](assets.md) | Asset formats; moving D4 art and voices into Disgaea 5 |

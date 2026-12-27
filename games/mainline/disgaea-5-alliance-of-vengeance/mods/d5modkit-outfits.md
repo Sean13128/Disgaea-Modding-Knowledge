@@ -74,6 +74,23 @@ table, like the 95 identity sites. **Verified in game** (modified executable `b4
 Killia in an own-values outfit loaded with her earned story title, and kept it at the base and in the character list;
 before the fix it showed the row title. An outfit's own row title shows only for characters with no story title.
 
+## Own Overload, skills and voice (2026-12)
+
+In the development fork an outfit can also keep these. **Verified in game** (D5 Mod Kit development fork, 2026-12)
+unless marked. Addresses are build **B**.
+
+| Value | How it works |
+|---|---|
+| Overload | No hook. The game reads the Overload from the class row the unit wears ([functions](../functions.md#overloads-and-revenge)). Story-gated IDs (1, 2, 4, 6, 8, 9, 12) stay gated |
+| Learned skills | The switch runs the recalculation, which grants the outfit row's learn table. The game never removes those, so two hooks **hide** them in other outfits: the battle menu list (call at `0x1401D6C03`) and the AI list (call at `0x1402D0A90`). Level and EXP stay in the unit's entry and come back unchanged. The AI side was only tested offline |
+| Voice | The game reads the voice from the worn row, so an outfit row can simply keep its own `voice_id` |
+
+The evility extension also redirects the call at `0x1402D0A90`. A second patch there must chain to whatever the call
+now targets.
+
+A portrait for an outfit with its own sprite must be written at `10000 + sprite ID`, not at `10000 + row ID`
+([assets](../assets.md#weapons-on-sprites)).
+
 ## Compatibility
 - Other mods that change a character's row: compatible (outfits follow the character, except for groups an outfit keeps its own values for).
 - Other mods that insert `char.dat` rows or change the same code sites: likely to conflict.
@@ -92,3 +109,6 @@ leaves the original mods, palettes and textures unchanged; the Kit reports 179 c
 
 ## Sources
 D5 Mod Kit [OUTFITS.md](https://github.com/eraser4521/D5ModKit/blob/main/docs/OUTFITS.md), [RPG_IDLE_TIMING.md](https://github.com/eraser4521/D5ModKit/blob/main/docs/RPG_IDLE_TIMING.md), [README](https://github.com/eraser4521/D5ModKit). **Community-reported** (the Kit reports in-game tests for the crash fix and outfit switching). The 2026-11-18 section is from this project's live tests of the development fork.
+
+2026-11-25 to 2026-12-26 additions: this project's offline tests, decompile reading and live tests of the D5 Mod Kit
+development fork.

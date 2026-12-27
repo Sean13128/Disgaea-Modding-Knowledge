@@ -66,17 +66,17 @@ them as one number can change what the game does.
 | Transform `+4..+7` | One i32 pivot index | `0x1402F5A38` |
 | Texture info width / height | Used for buffer size and UV scale | `0x140301514`, `0x1402F8DD4` |
 
-**Palette-info colour count (a crash).** The attack set-up copies as many colours as a palette-info row's `i32 at +4` says
-into a fixed 256-colour buffer, with no clamp (the copy loop is at `0x1402F9550`, build **B**; from `start_basic_attack`,
-`0x140545C42`). Disgaea D2 stores that count as a big-endian i32 (256 = `00 00 01 00`); a converter that keeps the bytes makes
-D5 read 0x01000000, about 16.8 million colours, and the loop overwrites roughly 64 MB of globals after the buffer (the
-memory allocator's handle, the animation bank table, the effect arena). **Verified in game** (build B): a converted D2 monster
-bank crashed on every attack, the writer was found with a software write watch (see
-[automated testing](../guides/automated-testing-disgaea-5.md#finding-who-writes-a-memory-location)), and the same bank with
-counts rewritten to D5's little-endian form (clamped to 256) ran six actions (three attacks, a hit taken, two specials) without a crash while the unchanged bank
-crashed three of three times. In the clean game's 2,006 Japanese-archive banks every row's count is 16 to 256. A bank-checking tool
-should reject any palette-info count outside 1..256. In the D2 table the same row reads `num_colors` 0 and `unk` 256 when read
-byte for byte.
+**Palette-info colour count (a crash).** The attack set-up copies as many colours as a palette-info row's `i32 at +4`
+says into a fixed 256-colour buffer, with no clamp (the copy loop is at `0x1402F9550`, build **B**; reached from the
+attack start at `0x140545C42`). Disgaea D2 stores that count as a big-endian i32 (256 = `00 00 01 00`); a converter that
+keeps the bytes makes D5 read 0x01000000, about 16.8 million colours, and the loop overwrites roughly 64 MB of globals
+after the buffer (the memory allocator's handle, the animation bank table, the effect arena). **Verified in game**
+(build B): a converted D2 monster bank crashed on every attack, the writer was found with a software write watch (see
+[automated testing](../guides/automated-testing-disgaea-5.md#finding-who-writes-a-memory-location)), and the same bank
+with counts rewritten to D5's little-endian form (clamped to 256) ran six actions (three attacks, a hit taken, two
+specials) without a crash while the unchanged bank crashed three of three times. In the clean game's 2,006
+Japanese-archive banks every row's count is 16 to 256. A bank-checking tool should reject any palette-info count outside
+1..256. In the D2 table the same row reads `num_colors` 0 and `unk` 256 when read byte for byte.
 
 Key cell, colour and param indexes are signed (−1 = none). Node `+4` / `+6` weren't read by any function checked. A
 palette-info row's `i32 at +4` *is* read (the colour count, below; corrected 2026-11-25: this page previously said palette-info
@@ -105,6 +105,25 @@ bust drew).
 byte-identical with the layout above; every byte is accounted for except 3,566 bytes of non-zero filler in 10 files
 (block-tail padding in the resident and start-up packs, one image gap in `anm08225`) (**Verified offline**, D5 Mod Kit
 development fork `tools/anm_roundtrip.py`).
+
+**Mesh, blend and sampling** (**From decomp**, build **B**):
+
+- In a 10-point mesh, points 5 to 9 are **UV offsets in texels** added to the cell's top-left, top-right, bottom-right and
+  bottom-left corners and centre; point 4 is the centre vertex of the four triangles (the sprite
+  draw-command builder at `0x14030F7B0`).
+- Cell byte `+5` blend modes: 1 and 0 normal, 2 and 3 additive, 4 multiply (the node-tree renderer `0x1402F7C60`
+  and the blend-state builder `0x1403D6680`).
+- Indexed textures (format 9) are drawn with point sampling; 32-bit animation textures and effects are filtered linearly
+  (`0x1402F3650`, `0x14030F7B0`). A viewer that filters everything linearly looks softer than the game.
+- Spawn (1) and despawn (2) of an attachment act on the key **whatever its cell**, even an empty one. Tools that skip
+  cell-less keys miss smoke puffs and leave tentacles alive.
+
+**A dead child reference can come alive after a merge.** A key with no cell on an unnamed node that names a child motion
+draws nothing when the bank has no such id (the lookup falls back to the empty motion 0, `0x1402F4BA0`). Eight vanilla
+monster banks (anm00520, 521, 670, 671, 780, 781, 790, 791; node motion 6007 naming 1001) carry one. Put such a bank
+into one block with the shared motion set, which has a 1001, and the back idle draws a second, front-facing body. Clear
+the spawn flag on child references that dangle in the donor before merging (**Verified offline**: all 2,006 vanilla
+banks as donors show exactly those eight).
 
 ## Disgaea D2 (PS3) in detail
 
@@ -152,7 +171,7 @@ crash and its guard are **Verified in game**, see
 rule that a humanoid's `N + 2` bank must be resident are engine behaviour and live on the
 [D5 functions page](../games/mainline/disgaea-5-alliance-of-vengeance/functions.md).
 
-- A loaded bank is a **0xC0-byte record** (`anm_find_loaded_record`, `0x1403020C0`): `+0x10` palette count, `+0x12`
+- A loaded bank is a **0xC0-byte record** (looked up by `0x1403020C0`): `+0x10` palette count, `+0x12`
   texture count, `+0x68` the 12-byte texture headers, `+0x98` the texture-object table, `+0xA0` the palette-object table
   (8-byte pointers). A texture object has width and height at `+0x20` / `+0x22` and its format at `+0x24` (9 = 8-bit
   indexed).
@@ -169,3 +188,6 @@ D5 Mod Kit (`d5lib/anm.py`; reads D4 too), [NisAnim](https://github.com/xdanield
 
 ## Sources
 The field readings, D2 layout, round-trip counts, D4 page rule, bank-record layout and the D5 clean-bank scan come from this project's research (2026-11), published in the D5 Mod Kit development fork's `docs/ANM.md`, `docs/D4_BODY_IMPORT.md` and `docs/OUTFITS.md`. The resident-placeholder design credited on the D5 pages is Cryswar's (Overlord).
+
+2026-12: the mesh, blend, sampling and attachment notes and the dead-reference case are from this project's decomp
+reading and offline tests with the D5 Mod Kit development fork.

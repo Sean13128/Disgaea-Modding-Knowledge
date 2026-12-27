@@ -12,7 +12,7 @@ Where each game keeps its saves, and what's known about the format. Back up save
 | **Disgaea 4 Complete+** | `%APPDATA%\Nippon Ichi Software, Inc\Disgaea 4 Complete+\<Steam account ID>\SaveData\`; `config.ini` and `keysettings.bin` one level up (PCGamingWiki, SteamDB). The install folder also has `Data/SAVEDATA/<lang>/` | **Unknown** | — |
 | **Disgaea 5 Complete** | `%APPDATA%\Nippon Ichi Software, Inc\Disgaea 5 Complete\<Steam account ID>\SaveData\` (`Save_001.sav` …, `AutoSave.sav`, `SystemSave.sav`) | Nibble-obfuscated header (magic `NIS_DISGAEA5_COMPLETE_SAVEDATA_`), then u64 XOR, then `YKCMP_V1` type 4 → the whole `0x89B8C8`-byte game state. **No checksum** | D5 Mod Kit save tools |
 | **Disgaea 6 Complete** | `%APPDATA%\Nippon Ichi Software, Inc\Disgaea 6 Complete\<user ID>\` with `Setting.ini` (PCGamingWiki). Proton: `steamapps/compatdata/1749750/pfx/` | **Unknown** | — |
-| **Disgaea 7** | `%APPDATA%\Nippon Ichi Software, Inc\Disgaea 7\<user ID>\`; `Setting.ini` in the `Disgaea 7` folder (deleting it resets settings only) | **Unknown** | — |
+| **Disgaea 7** | `%APPDATA%\Nippon Ichi Software, Inc\Disgaea 7\<user ID>\`; `Setting.ini` in the `Disgaea 7` folder (deleting it resets settings only) | `YKCMP_V1` type 10 (LZMA) around a `SER` tree ([layout](../games/mainline/disgaea-7-vows-of-the-virtueless/data.md#save-data)) | — |
 | **Disgaea D2** (PS3) | `NPUB31321_NORMAL_xx` save folders | Sony PFD protection (AES with console keys) | [pfdtool](https://github.com/SteffenL/pfdtool), [Apollo](https://github.com/bucanero/apollo-ps3); the D2 native port imports retail saves. `SAVEDATA.DAT` is a protected secure file of **1,498,152** bytes (1,498,160 encrypted, padded); decrypting it needs the game's secure file ID, which the game's save callbacks load from its own data (tools like Apollo ship it) |
 | **Disgaea RPG** | Server-side | Out of scope | — |
 
@@ -78,6 +78,11 @@ Inside a unit: five equipped items inline at `+0x10` (`0x258` each); squad at `+
 capacity at `+0x148`, a 16-byte special-innocent bitmap at `+0x1BC`. `HABIT.dat` has 110 rows of `0x430` bytes, keyed by
 the value at row `+4`. Link units by serial, never by slot.
 
+Event flags are a 2,500-byte bit array at state `+0x0E`
+([flags](../games/mainline/disgaea-5-alliance-of-vengeance/functions.md#save-flags)). The save stores each unit record
+whole: values a unit copied from its class row come back as saved, not from the current row (the title is the exception:
+it is re-derived from the class id) (**Verified in game**, D5 Mod Kit development fork, 2026-11).
+
 ## Disgaea 5: what's inside, and what breaks
 
 The best-documented save. Unit records are `0x4750` bytes inside the game state; each caches its `char.dat` **row
@@ -92,3 +97,5 @@ search results ([D7](https://gamecytus.netlify.app/host-https-www.pcgamingwiki.c
 [D4](https://gamecytus.netlify.app/host-https-www.pcgamingwiki.com/wiki/Disgaea_4_Complete%2B));
 [SteamDB: D4 cloud saves](https://steamdb.info/app/1233880/ufs); [Steam patch note (D7 Setting.ini)](https://steamdb.info/patchnotes/12359398);
 [Disgaea 6 save guide](https://www.gamenguides.com/disgaea-6-complete-save-game-and-config-file-location).
+
+2026-12: the flag array and unit-record notes are from this project's tests of the D5 Mod Kit development fork.

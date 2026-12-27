@@ -10,5 +10,8 @@ Disgaea 4 (effect models, OBF v2).
   effect records convert too ([porting special attacks](../guides/porting-special-attacks.md)).
 - Vertex colour: four floats at vertex +0x24 in the order **A, R, G, B**, doubled by the shader (**Verified in game**).
 - Node translation is built as (x·10, −y·10, z·10); vertex positions are used as stored (**Verified in game**).
+- Camera-facing in D5: one signed byte in the object record (`+0x10`) and one in each part record (`+0x0C`). Values and
+  what they do: [scene
+  engine](../games/mainline/disgaea-5-alliance-of-vengeance/scene-engine.md#which-models-face-the-camera).
 
 See [D5 assets](../games/mainline/disgaea-5-alliance-of-vengeance/assets.md) and [D4 assets](../games/mainline/disgaea-4-a-promise-unforgotten/assets.md).

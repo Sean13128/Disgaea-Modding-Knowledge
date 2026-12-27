@@ -11,11 +11,18 @@
 | **Textures** | `.nltx` ([header](../../../formats/nmb-models.md#textures-nltx)) | `data/texture_1_00.dat` |
 | **Faces, icons** | Atlas crops (`icon` table) of textures | `texture_1_00.dat` |
 | **Maps** | Not documented here yet | `data/map_1_00.dat` (FAFULLFS, uncompressed) |
-| **Voices** | `.nlsd` | `data/voice_1_00.dat`, `voice/en|jp/` |
+| **Voices** | `.nlsd` | `data/voice_1_00.dat`, `voice/en/`, `voice/jp/` |
 | **Music, sound effects** | Archives | `bgm_1_00.dat`, `se_1_00.dat` |
 | **Text** | Archive | `msg_1_00.dat` |
 | **Skill effects** | Model and texture files under `model/act/` | `model_1_00.dat` |
 | **Skill / event logic** | Lua (`.lua`) | `data/script/` |
+
+## Textures and icons
+
+**Verified offline** (build 27310828): `texture_1_00.dat` is a FAFULLFS archive of `.nltx` files; the BC7 payload of the
+icon sheets is compressed with `YKCMP_V1` type 4. The `icon` table maps an icon id to a texture file and a rectangle. An
+item's icon is `item.iconID`; a character's face is `30000` (small list face) or `10000` (large portrait) plus
+`character.windowFaceID` plus the colour id.
 
 ## Compatibility with other games
 

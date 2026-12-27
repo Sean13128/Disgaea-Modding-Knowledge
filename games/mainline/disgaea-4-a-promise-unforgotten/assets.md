@@ -115,15 +115,29 @@ bodies and on the shared set bound to 26 humanoid bodies: 98,976 comparisons, 0 
 - **Attachments.** A key whose flag high byte is 1 spawns an attachment (2 despawns it) from `params[key.param]` = {motion ID, start,
   duration; -1 = endless} (**From decomp**; not run).
 
-**Draw order** (**From decomp**; the queue and sort were read, the executor was not run). Each node's parts are queued in
-post-order: children before their node, siblings in file order, so a later sibling is drawn over an earlier one. The queue is kept
-sorted ascending by the cell's priority byte (`unk8` low byte; 0 on every drawn cell checked), stable among equals. Each entry
-becomes a packet keyed by (layer, flag, submission counter) and the frame's packet array is sorted ascending and consumed in
-order; the per-node z value is never read. D5's renderer paints a figure's sibling parts in the opposite order, so bodies whose
-sibling parts overlap can show a different part on top. The depth, stencil and blend state of the final draw call was not
-traced (**Unknown**). **Tick:** each main-loop iteration steps every actor once (a paused script freezes actors); the 16,666
-microsecond constant in the loop only feeds a lag counter that skips drawing, never the actor clock. So one tick is 1/60 s only
-when the game is presented at 60 Hz (**Unknown**: the present call and sync interval were not identified).
+**Draw order** (**Verified offline**, updated 2026-11-27: the tree builder, the draw, the packet sort and the packet
+consumer were run in an emulator). Each node's parts are queued in post-order: children before their node. The tree
+builder `0x140438250` **prepends** each child, so siblings are queued in reverse file order and the **first file sibling
+is drawn on top** (on 42 bodies and 4,829 frames, emission was the reversed file order in all 1,541 frames that can
+tell). The queue is sorted by the cell's priority byte (0 on every drawn cell checked), stable among equals, then each
+entry becomes a packet keyed by layer, flag word and submission number, sorted ascending and consumed in that order. The
+per-node z value is not read. Disgaea 5 orders siblings the same way (checked on 34 bodies). **Corrected:** this page
+said a later sibling is drawn over an earlier one and that D5 paints siblings in the opposite order; both were wrong.
+The depth, stencil and blend state of the final draw call is not traced (**Unknown**).
+
+**Tick** (updated 2026-11-27). One main-loop iteration adds exactly one tick to every actor (a paused script freezes
+them) (**Verified offline**). Each iteration ends with a present (with VSync if set in `config.ini`) and then the
+engine's own timer limiter, which steers toward 16,667 microseconds, so a faster display does not by itself shorten
+ticks (**From decomp**; the interval was not measured live). The 16,666 constant in the actor loop only drives frame
+skipping.
+
+**Texture upload** (**Verified offline**). The loader hands an 8-bit page to the graphics code unchanged and uploads each
+palette as 256 x 1 texels with the four bytes of every colour reversed (stored A, R, G, B goes up as B, G, R, A).
+
+**Shared pose stubs and spawn keys** (**Verified offline**). The shared block's stubs 1501, 1507, 1511, 1517 and the
+like start the body's own 7001, 7007, 7011, 7017 through a key on an empty cell. A body that has none of those draws
+nothing for the stub. A spawn key (flag high byte 1) or despawn key (2) acts whatever cell the key holds. When moving a
+body to Disgaea 5, a donor's own 7001 and so on under those IDs will show where D4 showed nothing.
 
 **Weapon mounts.** An equipped weapon is bound to exactly one key of its hand: main hand `{fist 10, sword 11, spear 12, bow 13,
 gun 14, axe 15, staff 16}`, second hand 110 to 116 (key 17 is never bound); every other key of that hand is disabled. The
@@ -131,6 +145,18 @@ weapon's position comes from named nodes in the shared motions, so a motion that
 (node 14 carries a weapon in 76 of the 248 shared motions, the other types in 175). **Example, motion 4047:** the shared
 motion has no mount-14 node, so a gun user shows no weapon in it in D4; its two mount-114 tracks remain. A converted bank
 that supplies mount 14 would be a D5 adaptation (**Verified offline**; **From decomp** for the binding table).
+
+**Mounts against Disgaea 5** (**Verified offline**, 2026-12). D4, D2, D1 Complete and D5 use the same mount node IDs, and
+D4's weapon models use D5's numbering (31xx sword to 36xx staff). A key's parameter names a motion **of the weapon
+model**, not of the body. Across 26 converted packs and 218 motions the D4 mount position, rotation and shown state
+carry over exactly. The base sword, spear and staff models are geometrically identical in both games; the base bow,
+axe and gun are different items. Over all models of a type, the median picture centre relative to the grip agrees
+within 3 pixels (8 for one spear motion), so no per-type grip correction is needed.
+
+**Keys 21 and 31 in previews.** A converted or vanilla humanoid can show a stray 64 x 40 piece above the head in pose
+motions such as 7011 in an offline renderer. It is a key on node 31, which the game leaves unbound; 46 stock D5 humanoid
+banks carry the same key. An offline renderer should skip unbound nodes 21 and 31 (the game not drawing it rests on
+that binding rule, not on a capture).
 
 **Bodies D4 never finished.** Arsailles' bank (`anm00833`) is the D4 Succubus body (sprite 2140: 10 pages of 512 × 512, 67
 cells, 64 animations, 10 palettes). D4 has no motion 153, so D5's Succubus motion 1531 has no D4 counterpart; that D5
@@ -140,8 +166,8 @@ motion draws 38 cells from a 1024 × 1024 page D4's atlas lacks (**Verified offl
 
 - Map, object, music and sound-effect formats.
 - What the voice categories mean in game.
-- Whether D4's final draw call blends or depth-tests overlapping sibling parts (the packet order is read; the executor is not).
-- The wall-clock length of a tick (present call and sync interval).
+- Whether D4's final draw call blends or depth-tests overlapping sibling parts.
+- The measured length of a tick on a display that is not 60 Hz.
 - The alpha meaning of palette entries 127 and 128, and the sampler.
 - Which archive wins when a language overlay and the base file hold the same member (none of the in-scope bodies is in an overlay).
 - How the Vita and PS3 releases differ from the PC files described here (the Vita copy was not opened).
@@ -153,3 +179,4 @@ motion draws 38 cells from a 1024 × 1024 page D4's atlas lacks (**Verified offl
 - 2026-11-24/25 source-format work (face and cut-in rules, body draw chain, mesh nodes, draw order, weapon mounts): this wiki's offline checks of the retail Complete+ PC files, including the game's own functions run in an emulator, and the D5 Mod Kit development fork's `docs/D4_MOTIONS.md` and `docs/D4_IMPORT.md`.
 - This project's D4 → D5 porting handoff (2026-10).
 - [Scarlet](https://github.com/xdanieldzd/Scarlet), [NisAnim](https://github.com/xdanieldzd/NisAnim) by xdanieldzd.
+2026-11-27 to 12-26 updates (draw order, tick, upload, pose stubs, mounts): this project's offline tests.

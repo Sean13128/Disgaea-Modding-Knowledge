@@ -8,7 +8,8 @@
 ## Start here
 
 - **Disgaea PC modder:** get [pg_disatools](https://github.com/ProgSys/pg_disatools), read [modifiable.md](modifiable.md), then try the [first-mod guide](../../../guides/first-mod-disgaea-pc.md).
-- **Disgaea 1 Complete:** its sprites are Disgaea 5's format: see [assets.md](assets.md).
+- **Disgaea 1 Complete:** its sprites are Disgaea 5's format: see [assets.md](assets.md). To move a special attack to
+  Disgaea 5, see [special-attacks.md](special-attacks.md).
 - **Understand the files:** [INDEX.md](INDEX.md) → [data.md](data.md).
 
 ## Pages
@@ -17,6 +18,7 @@
 |---|---|
 | [INDEX.md](INDEX.md) | Files for PC, Complete and DS; save format |
 | [data.md](data.md) | `magic.dat` (both editions), both character tables, dungeon / hospital / names, music |
+| [special-attacks.md](special-attacks.md) | D1 Complete skill scenes: opcodes, effects, sounds, and converting them to Disgaea 5 |
 | [scripts.md](scripts.md) | TALK and SCRIPT: dialogue, menus, cutscenes, game-state flags |
 | [scripts-reference.md](scripts-reference.md) | Every SCRIPT and TALK command with its argument layout |
 | [functions.md](functions.md) | Disgaea PC addresses, stat and EXP formulas, unit record, how pg_disatools hooks in |

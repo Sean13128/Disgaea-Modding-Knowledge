@@ -151,16 +151,18 @@ of state 6 are unlabelled; whether a shipped stage moves a type-2 unit was not s
 2671 / 2677 plus weapon variants (2001 up, 2511 to 2571), and lacks 1081 / 1087 and 1611 / 1621. For human-readable motion names
 see [motion ids across games](../../../formats/motion-names.md).
 
-**Drawing rules the emulator run fixed** (the game's ANM engine was run on the real pack: all 669 blocks, with the draw packets
-compared against an independent reader): one tick per call of the step function `0x71000E4AE0` (the main loop calls it once per
-iteration, one tick per displayed frame at 60 Hz present interval 1 (**From decomp** for the cadence)); time is Q16.16 with at
-most 0x10000 added; control flags 4 (event gate) and 5 (end) hold, 2 and 3 loop back to the flag-1 key, and motion 1501 holds at
-its hit key until game logic releases it. Cell flags (`u16` at cell `+6`) are an x-flip byte and a y-flip byte; zero-size cells
-and cells whose page is not among the (bound) block's textures queue nothing. Rectangle nodes queue vertices TL, TR, BL, BR;
-mesh nodes their four points. Nested keys on node ID 1 of a humanoid owner play the body block's animation (an unknown ID plays
-the body's index 0); on anonymous nodes they start a child actor with its own clock. Vertex colour words are R, G, B truncated and
-alpha × 128 / 255. The animation origin (feet) is drawn at the unit's world position; there is no per-character anchor, and the
-owner scale is 1.0 in battle (about 0.25 on menu figures).
+**Drawing rules the emulator run fixed** (the game's ANM engine was run on the real pack: all 669 blocks, with the draw
+packets compared against an independent reader): one tick per call of the step function `0x71000E4AE0` (the main loop
+calls it once per iteration, one tick per displayed frame at 60 Hz present interval 1 (**From decomp** for the
+cadence)); time is Q16.16 with at most 0x10000 added. Control flags on root keys: 2 loops back to the flag-1 key; 3
+loops the same way until game logic releases it; 4 waits until released; 5 holds (**From decomp**). Motion 1501 holds at
+its hit key until it is released. A viewer that only loops flag 2 shows the idle pose during a looping dash. Cell flags
+(`u16` at cell `+6`) are an x-flip byte and a y-flip byte; zero-size cells and cells whose page is not among the (bound)
+block's textures queue nothing. Rectangle nodes queue vertices TL, TR, BL, BR; mesh nodes their four points. Nested keys
+on node ID 1 of a humanoid owner play the body block's animation (an unknown ID plays the body's index 0); on anonymous
+nodes they start a child actor with its own clock. Vertex colour words are R, G, B truncated and alpha × 128 / 255. The
+animation origin (feet) is drawn at the unit's world position; there is no per-character anchor, and the owner scale is
+1.0 in battle (about 0.25 on menu figures).
 
 **Classic sprites (the three Cannons).** `start.dat` member 71 (11,419,984 bytes) holds 216 classic sprites: `u32` count, `u32`
 offsets, `u16` IDs (9101 to 9720 weapons, and 1 to 5), then records (loader `0x71000C6034`, parser `0x71000C6744`, run on all
@@ -187,6 +189,24 @@ found. Of the 46 characters this project studied, 25 have no selector entry (sil
 plays a line for them is **Unknown**), 4 name only a shared sound effect and 2 have null lists. The selector functions are called
 only from opcode `0x87`; explicit records come from opcode `0x88` and `0x71000AB514`.
 
+### Building a unit and levelling it (Switch v0)
+
+**From decomp.** The public names for the matching Disgaea PC functions come from
+[pg_disatools](https://github.com/ProgSys/pg_disatools) (**Community-reported**).
+
+| Address | What it does |
+|---|---|
+| `0x71000B5978` | builds a unit from its character row (224-byte rows; the unit record is `0x6b8` bytes). Each stat is `(random 0 to 6 + 47) × base × (level + 1) / 100`. PC twin `0x004DAFC0` |
+| `0x71000B5FE8` | stat recalculation and level-up: each gain is `(random 0 to 10 + 40) × growth` with a 400% level factor cap and a 20,000,000 cap. IDs 2100 to 2109 double three stats and cap MOV at 3. PC twin `0x004DB610` |
+| `0x7100053D68` | applies a hit: HP loss, status gauges (floor −50), kill rewards. PC twin `0x00476160` |
+| `0x71000BB160` | rebuilds a unit's usable skill list in battle from its class row's skills whose learn level is at or below the unit's level |
+
+Unit fields used here: `+0x660` level, `+0x668` class row index (u16), `+0x4a4` skill IDs, `+0x681` skill count. Because
+the list is rebuilt from the class row, writing skill IDs into a unit does not add specials (**Verified in game**,
+Switch v0 build).
+
+The scripts that play skills are on [special attacks](special-attacks.md).
+
 ### Disgaea PC animation sets (Community-reported)
 
 The pg_disatools wiki's [SCRIPT.DAT page](https://github.com/ProgSys/pg_disatools/wiki/SCRIPT.DAT) (read 2026-11-25) gives the
@@ -207,7 +227,7 @@ Disgaea PC; the wiki's sprite-sheet parser code was not reached.
 - Which of the two accepted executables (for example DRM-wrapped and unwrapped) each MD5 is.
 - The combat state machine (pg_disatools reversed most of it for its Better Controls mod; not written up).
 - Everything else for Disgaea 1 Complete.
-- How many animation steps run per displayed frame and the exact update rate; which screen reads the older `start.dat` member 73 face set.
+- Which screen reads the older `start.dat` member 73 face set.
 - Whether the Japanese voice banks are read, and whether the 25 characters with no selector entry have any other voice route.
 
 ## Sources

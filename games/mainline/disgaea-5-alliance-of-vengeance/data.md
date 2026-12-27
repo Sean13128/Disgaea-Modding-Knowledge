@@ -211,6 +211,16 @@ class, IDs `family×10 + 0..5`, e.g. Warrior 1010–1015), per NPC and per map o
 
 **Reader notes (2026-11-25, **From decomp**, read from the executable's export):** `kind_gender` is read only to choose the random-name list for a created unit (values 0–2 keep the row's own name); no reader was found for `is_unique`; a partial `immunity_flags` mask has no established bit order (only 0 and all-bits-set are understood).
 
+**Random names.** A created unit takes `name.dat` bank by `kind_gender`: 11 and 12 use banks 0 and 1, 13 bank 4, 21
+bank 2, 22 bank 3. Values 0, 1 and 2 keep the row's name, as do class IDs where `ID / 10` is 123 (`0x14021B510`,
+`0x14021B440`, `0x14021B2A0`). A new unique copied from a generic row keeps 11, 12, 21 or 22 and gets a random name;
+set it to 1 or 2 (**Verified offline**: the game's creation code run in an emulator on 228 recruit quests, 2026-11).
+
+**Ranges in the 806 unmodified rows** (**Verified offline**, 2026-12): MOV 0 to 32, JMP 10 to 64, throw 0 to 7, counter
+0 to 5, crit 0 to 20, attack range 0 to 9, element resistances -99 to 99, weapon resistances -50 to 80, weapon mastery
+0 to 30, mana 0 to 10,000, aptitudes 10 to 255. Unit creation copies these bytes to the unit; weapon resistances are
+read from the row at each damage calculation instead. `dlc_group` above 150 marks a row as not owned (**From decomp**).
+
 **ID ranges** (Kit CLASSES.md, EXE_ANALYSIS):
 
 | Range | Use |
@@ -278,6 +288,11 @@ new generic class needs six rows.
 | 0x470 | dual_skill | u32 | Magichange: ID of the Dual version | high |
 
 Several flag bytes (`0x434`, `0x436`, `0x43C`, `0x440`, `0x468`) are named but not understood.
+
+**Healing rows** use the same `effect1` value on one signed scale: Heal −10, Evil Healing −10, Mega Heal 20, Giga Heal
+60, Omega Heal 240, Tera Heal 480 (**Verified offline**, 2026-12). The healing code (`0x1401BF3C0`, build **B**) does
+not test the sign of that value (**From decomp**). These rows are formula class 4 (`0x3F6`). `0x3F7` 8, 9 and 10 mark
+Magichange attacks ([how a unit gets them](functions.md#magichange-state)).
 
 ## `Skill.dat` — evilities
 
@@ -354,3 +369,6 @@ unless marked; layouts continue the table in [functions](functions.md#unit-recor
 
 - D5 Mod Kit by eraser4521 (MIT): [DATABASE.md](https://github.com/eraser4521/D5ModKit/blob/main/docs/DATABASE.md), [EXE_ANALYSIS.md](https://github.com/eraser4521/D5ModKit/blob/main/docs/EXE_ANALYSIS.md), [CLASSES.md](https://github.com/eraser4521/D5ModKit/blob/main/docs/CLASSES.md), and the table schemas in `d5lib/schemas/`.
 - [D5tools](https://github.com/BTAxis/D5tools) by BTAxis: an earlier partial `database_0.scheme`.
+
+2026-11-25 to 2026-12-26 additions: this project's offline tests, decompile reading and live tests of the D5 Mod Kit
+development fork.

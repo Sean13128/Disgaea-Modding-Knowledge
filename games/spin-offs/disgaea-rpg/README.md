@@ -12,6 +12,7 @@
 | [INDEX.md](INDEX.md) | Files, AssetBundles, how to read tables |
 | [data.md](data.md) | 267 data tables; skills, passives, effect types, character fields, profile text |
 | [assets.md](assets.md) | Art, prefabs and animation, voices; reuse in Disgaea 5 and D2 |
+| [special-attacks.md](special-attacks.md) | Skill animation scenes, drawing them offline, carrying them into Disgaea 5 |
 | [modifiable.md](modifiable.md) | Why the client isn't covered |
 | [functions.md](functions.md) | Unity IL2CPP note; the classes that decide how art and audio are used |
 | [tools.md](tools.md) | UnityPy, AssetStudio, importers |

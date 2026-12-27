@@ -68,6 +68,43 @@ still), `conditionText`, `startDemoNo`, `endEventNo`, `loseEventNo`, `startPos` 
 `placementTownID`, `geoPanelID` (32 × 32 colour grid), story-flag requirements and results, and victory / defeat
 condition lists.
 
+## Build 27310828 (December 2026 update)
+
+**Verified offline** (this project's table readers) unless noted. The tables above were described on build 13254462.
+
+- The `evility` table grew from 816 to 918 rows. The highest evility id went from 890 to 1001, so ids just above the old
+  maximum, which a mod might have taken as free, are now used by the game. Pick new ids far above the current maximum
+  and recheck after every update.
+- The update added playable characters, among them returning ones from other Disgaea games.
+- Reading with Makai Kit's public schema: `f64` floats are 8 bytes. A reader that takes 4 drifts inside `effect[]` in
+  `evility`, `gameeffect` and `itemeffect`. `value.max` is typed as an integer in the schema but holds `f32` bits.
+- The `gamedefine` table holds the game's own limits (level, stat and currency caps).
+
+## Save data
+
+Structure as read by this project's save readers (PC, 2026-12). Back up saves before touching them.
+
+| Part | Layout | Label |
+|---|---|---|
+| Container | `save.00N`: `YKCMP_V1` type 10 (raw LZMA) around a `SER` tree | **Verified offline** |
+| `save.lst` | `YKCMP_V1` type 4: slot label, date and time per slot; no checksum | **Verified offline** |
+| `SER` header | `SER\0`, u32, u32 total size, u32 string-table offset; entries from `0x10`; field names in the string table at the end | **Verified offline** |
+| Entry | u8 tag, u32 name offset, u32 length, data. Tags 1, 3 and 4 have an extra u32 before the data (element count, child count, object id) that the length does not count; pointer id `0xFFFFFFFF` is null. Tags: 0 value, 1 packed array, 2 struct, 3 list or map, 4 pointer (object id = its file offset; others refer back), 5 string | **Verified offline** |
+| Flags | A u64 bit array; flag N is bit N % 8 of byte N / 8. The `wish` table's flag columns index it | **Verified offline** |
+| Learned evilities | A bitset of u64 words per character; bit N = evility id N | **Verified offline** |
+
+- Character totals (`param_`, HP, combat power) are recalculated on load, so an edit must change the stored inputs
+  (**Verified in game**, 2026-12-17).
+- Item totals are **not** rebuilt on load; they are rebuilt when level, purity, innocents or Item World progress change
+  (`FUN_14037A2C0`). A directly edited total loads and later disappears (**From decomp**, build 27310828).
+- A skill's level and experience are stored separately; setting the level without its experience shows negative
+  experience in game (**Verified in game**, 2026-12-17).
+- Stat caps are higher for characters with the post-game limit release. Equipment aptitude is capped at 300, or 500 with
+  the release (`FUN_1403E3130`, **From decomp**).
+- Evility capacity is recalculated, not a free value: generic capacity starts at 5 and rises with level, mastered
+  classes and one post-game flag (Rakshasa Baal, +6) to at most 30; unique capacity is the class's own uniques plus four
+  flags (`FUN_1403E61C0`, `FUN_1403DE740`, **From decomp**; matched the stored values of 96 characters).
+
 ## Open questions
 
 - Field meanings for most smaller tables.
@@ -76,3 +113,5 @@ condition lists.
 ## Sources
 
 - [Makai Kit](https://github.com/HybridEidolon/makaikit) by HybridEidolon (GPL-3.0): `databases-d7`.
+
+2026-12: build 27310828 and save-structure notes from this project's table and save readers and decomp reading.

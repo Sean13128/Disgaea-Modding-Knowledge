@@ -153,6 +153,19 @@ The small battle HUD face and list icons come from a face atlas (`wf_unique1` in
 body sprite's palette. An anm file's own resource ID sits at offset 36 of the decompressed file; `anm00001.lzs` (shared
 motions) has 12 resource blocks. The seven `ANM_HI` archives hold 1,966 / 126 / 27 / 31 / 95 / 29 / 27 members.
 
+## `mitem.dat` (items)
+
+`START_4.dat` member; 663 rows of 240 bytes, big-endian (**Verified offline**). Fields read so far:
+
+| Offset | Field |
+|---|---|
+| +20 | Item ID |
+| +32 | Weapon art number |
+| +34 | Name |
+
+Item IDs and art numbers are D2's own. Do not assume the Disgaea 5 item with the same art number is the same weapon
+([special attacks](special-attacks.md#actors-places-and-created-actors)).
+
 ## Evilities
 
 Evilities **aren't listed per row** in `char.dat`. `mskill.dat` holds three evility IDs per class family base
@@ -211,7 +224,7 @@ the body-animation IDs at `+0x1BC`; `+0x2A0..+0x2A3` are per-row flags (unique, 
 | 420 | Healing Barrier | Every unit on a side with a holder (the holder included) recovers 2 % of max HP at **each step** of a walk, immediately, times the number of **other** holders, plus 2 % if the unit holds it itself |
 | 480 | God of Destruction | At the end of the holder's turn, the number of victims is a random 1..5 (value 5 is the maximum); victims are distinct hostile units; the action is a dedicated skill row |
 | 570 | Brave Battle Princess | Each holder's own count of defeats it made (u16 at its character data `+0x19CE`, incremented on the attacker when a target is defeated) is summed over the **other** same-side holders, × 10, capped at 200, and added to the attack bonus. A holder's own count does not help herself |
-| 80 | The Artifact | **Unknown**: no call reads evility 80 or its value through the accessors every other evility uses, so where the effect acts, and whether it is the holder's or the attacker's HP, wasn't found |
+| 80 | The Artifact | **Unknown**: no call reads evility 80 or its value through the accessors every other evility uses, so where the effect acts wasn't found. Players report that the attacker loses 20% of the **attacker's** max HP (**Community-reported**: [Evility List](https://gamefaqs.gamespot.com/ps3/687861-disgaea-d2-a-brighter-darkness/faqs/68036) by Dark_Cecil on GameFAQs) |
 
 ## Voices
 
@@ -300,6 +313,9 @@ functions (**Verified in game** by the port; fields checked against the item con
 | 0xF1 | Name (48 bytes) |
 
 Stat order: HP, SP, ATK, DEF, INT, RES, HIT, SPD. Item icons are 32 × 32 cells of `item.txf` (ARGB1555, big-endian) in `START.dat`.
+
+Riding attacks are `magic.dat` skills of group 11 (IDs 30111 to 32201); see
+[special attacks](special-attacks.md#mounted-attacks).
 
 ## Open questions
 - The rest of `magic.dat` and `mskill.dat`.

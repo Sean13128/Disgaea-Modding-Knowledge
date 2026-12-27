@@ -17,6 +17,7 @@
 | [data.md](data.md) | `char.dat`, skills, evilities, help |
 | [vs-d5.md](vs-d5.md) | Every skill and evility mapped onto Disgaea 5 |
 | [functions.md](functions.md) | What the native port has named |
+| [special-attacks.md](special-attacks.md) | Special-attack scenes, and converting them to Disgaea 5 |
 | [modifiable.md](modifiable.md) | PS3 vs native port; costumes |
 | [assets.md](assets.md) | Formats; D2 ↔ D5 and Disgaea RPG |
 | [tools.md](tools.md) | Ports, emulator, save tools |

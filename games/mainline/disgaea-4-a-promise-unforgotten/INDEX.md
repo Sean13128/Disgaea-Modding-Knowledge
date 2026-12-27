@@ -27,7 +27,7 @@ The PC version is also on Xbox Game Pass; whether its files match the Steam buil
 | `Data/DATA/FONT.dat`, `Data/font.bin` | Fonts | | |
 | `Data/DATA/LOGO.dat`, `NOWLOADING.dat`, `NISANMSHADOW.dat`, `StuffedRoll.dat` | Small archives | Logo, loading screen, sprite shadow, credits (by name) | Contents unchecked |
 | `Data/SOUND/bgm.dat`, `se.dat` | Archives | Music, sound effects | |
-| `Data/SOUND/<LANG>/voice.dat` | FAFS | Voices: `en/<group>/voice_<line>.nlsd` | [assets.md](assets.md#voices) |
+| `Data/SOUND/<LANG>/voice.dat` | FAFS | Voices: `en/<group>/voice_<line>.nlsd` | [assets.md](assets.md#formats) |
 | `Data/SOUND/SoundData_*.dat` | Tables | Indexes for BGM, SE, voice and story-voice (`Msg`) lines | |
 | `Data/SAVEDATA/<lang>/` | | One save file per language | Format **Unknown** |
 | `steam_api64.dll`, `libcurl.dll`, `libssl`/`libcrypto` | DLLs | Steam, networking (online features) | |

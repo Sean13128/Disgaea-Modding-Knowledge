@@ -37,6 +37,18 @@ The public Kit's `d5lib/data/` folder holds machine-readable research a modder c
 | `identity_sites.json` | The 95 places the game asks "is this unit character X?" by comparing the unit's class ID (`+0x2E04`) with a fixed ID (47), a register (33) or a searched-for class (15). Anything that changes a unit's class (outfits, new classes) has to keep these seeing the base character |
 | `exe_map_9460a6411699.json` | Address map from the launch build (A, `436eefd2…`) to the Steam build (B, `9460a641…`) for 1,111 functions, each marked exact or aligned. The Kit's own addresses are build A; this is how they're translated |
 
+## Offline checks in the development fork
+
+`d5view` is not public yet. The other three are in the public [fork](https://github.com/Sean13128/D5ModKit) source
+(main branch, 2026-12-25), after the 1.6.12 release.
+
+| Tool | Does | Limit |
+|---|---|---|
+| `tools/d5view.py` | Plays a skill, normal attack, sprite animation or effect to MP4 or GIF without the game; `inspect` lists what a skill does, `audit` lists commands the preview cannot show | The Kit's own picture, not a recording of the game |
+| Stat oracle (`tools/stat_oracle.py`) | Runs the game's stat routines on a `char.dat` row in an emulator ([functions](functions.md#unit-creation-and-stats)) | Needs the pinned Steam executable |
+| `tools/monster_attack_check.py` | Runs the game's attack-event lookup for each monster row of a pack | Offline only |
+| `tools/evility_list.py` | Lists which character has which evility across installed mods | |
+
 ## Testing tools
 
 How this project tests mods without a person playing (file gates, the game's own code in an emulator, a model of the
@@ -46,6 +58,9 @@ installed game, and a scripted live harness over the Kit runtime's named pipe) i
 ## Sources
 
 The linked project pages; Disgaea5Fix from its [GamePressure listing](https://www.gamepressure.com/download/disgaea-5-complete-disgaea5fix-v081-mod/z214fd3); Overlord features from its public release posts; Cheat Engine thread from a [Steam discussion](https://steamcommunity.com/app/803600/discussions/0/1742227898993622261).
+
+2026-11-25 to 2026-12-26 additions: this project's offline tests, decompile reading and live tests of the D5 Mod Kit
+development fork.
 
 ## Community
 

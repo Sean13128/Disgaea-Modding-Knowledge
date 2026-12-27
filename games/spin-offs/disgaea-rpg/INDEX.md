@@ -42,6 +42,8 @@ rows = mono.parse_as_dict()["DataList"]
 ## Data tables
 See [data.md](data.md).
 
+Skill animations (`prefabs/effect/command`) and their sound banks: [special-attacks.md](special-attacks.md).
+
 ## Sources
 This project's Disgaea RPG table and art extraction reports (2026-10-27, 2026-11-03). **Verified offline.**
 2026-11-25 additions (version, prefab and effect-prefab rows): this project's source-format study of the JP client. **Verified offline.**

@@ -42,7 +42,8 @@ Makai Kit includes readers for the container and compression formats NIS uses he
 See [data.md](data.md).
 
 ## Save files
-`%APPDATA%\Nippon Ichi Software, Inc\Disgaea 7\<user ID>\`; `Setting.ini` in the `Disgaea 7` folder (PCGamingWiki, Steam patch notes). Format not documented yet. See [saves](../../../formats/saves.md).
+`%APPDATA%\Nippon Ichi Software, Inc\Disgaea 7\<user ID>\`; `Setting.ini` in the `Disgaea 7` folder (PCGamingWiki, Steam
+patch notes). Layout: [data.md](data.md#save-data). See also [saves](../../../formats/saves.md).
 
 ## Check that an install is clean
 

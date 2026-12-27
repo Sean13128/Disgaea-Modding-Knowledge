@@ -18,4 +18,5 @@ code by the D5 Mod Kit development fork's source-format work (**From decomp**; a
 | `CommandAnimationController` | A skill's effect prefab: its sprite lists, clip events and voice cues (played on the acting unit's bank) |
 | `BattleCharacterUnit`, `BattleCharacter` | Finds the slot (`p1`..`p5`, `e1`..`e5`), instantiates the unit's prefab, requests motions |
 | `AssetBundleManager`, `ResourceLoader` | Bundle paths for prefabs, atlases, pictures and weapon sprites; colour variants |
+| `BattleController`, `BattleCommandData` | Which skill prefab is loaded (`resource_id`, or `id` when 0; `front` or `back`): [special-attacks.md](special-attacks.md) |
 | `AudioManager`, `VoicePlayer` | Cue sheet named by the character ID, bank loading, playback, "voice is not loaded" when absent |

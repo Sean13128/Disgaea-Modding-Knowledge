@@ -49,14 +49,21 @@ record). The engine reads at most **255** units.
 | 0x0D8 | u16[20] | Skill levels | M |
 | 0x150 | u16[10] | Weapon mastery by weapon type | M |
 | 0x164 | i16[8] | Stat modifiers, signed % | M |
+| 0x174 | u8 | Boss value, copied to the spawned unit (`+0x2E2E`); some modes scale it first | H |
 | 0x175 | u8 | Team: 1 enemy; 2 neutral (objects, Geo Symbols, spectators); 3–5 extra armies | M |
-| 0x178 | i32 | AI pattern (101–116; −1 objects) | M |
+| 0x178 | i32 | Squad ID from `Group.dat`, −1 for none (corrected 2026-12: this was listed as an AI pattern) | H |
 | 0x17C | u8 | **Appears**: 0 every visit; 1 only until the stage is cleared; 2 only after | H |
-| 0x17D | 199 bytes | AI rules: kind byte (255 = none) + 4 × u16, often a trigger rectangle | M |
+| 0x17D | 5 × 40 bytes | Order steps, see below | H |
+| 0x244 | u8 | Third transition target of the last order step | H |
 | 0x248 | u32 | Geo Symbol colour (panel codes; 0 = clear) | M |
 | 0x24C | u32 | Geo Symbol effect (`GE.dat` ID: 1 Damage, 2 Recovery, 3 EXP, 12 Enemy Boost, 16 No Entry, 20 Invincible, 21 Move, 61 Game Over …) | H |
 
 One map holds both the first-visit and the cleared sets of units, told apart by **Appears**.
+
+**Order steps** (2026-12; spawn routine `0x1405247D0`, build **B**, **From decomp**). Each 40-byte step starts with a mode
+byte (255 = unused; 1 Intercept, 3 Fixed Cannon, 28 Magichange) and four 16-bit operands. Three conditions follow, with
+their kind bytes at offsets 9, 20 and 30 of the step (255 = unused); each has four 16-bit operands and the step to jump
+to. The spawn packs the used steps together, and jump targets count in that packed list.
 
 ## `.gop` Geo panels (49,168 bytes)
 

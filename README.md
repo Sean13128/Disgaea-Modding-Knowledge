@@ -44,7 +44,7 @@ Links to each project are in the [tools](tools/README.md) and [mods](mods/README
 
 | Game | Year | Research on hand | Pages |
 |---|---|---|---|
-| [Disgaea: Hour of Darkness](games/mainline/disgaea-1-hour-of-darkness/) | 2003 | Medium | [Overview](games/mainline/disgaea-1-hour-of-darkness/README.md) · [Files](games/mainline/disgaea-1-hour-of-darkness/INDEX.md) |
+| [Disgaea: Hour of Darkness](games/mainline/disgaea-1-hour-of-darkness/) | 2003 | Strong | [Overview](games/mainline/disgaea-1-hour-of-darkness/README.md) · [Files](games/mainline/disgaea-1-hour-of-darkness/INDEX.md) |
 | [Disgaea 2: Cursed Memories](games/mainline/disgaea-2-cursed-memories/) | 2006 | Thin | [Overview](games/mainline/disgaea-2-cursed-memories/README.md) · [Files](games/mainline/disgaea-2-cursed-memories/INDEX.md) |
 | [Disgaea 3: Absence of Justice](games/mainline/disgaea-3-absence-of-justice/) | 2008 | Thin | [Overview](games/mainline/disgaea-3-absence-of-justice/README.md) · [Files](games/mainline/disgaea-3-absence-of-justice/INDEX.md) |
 | [Disgaea 4: A Promise Unforgotten](games/mainline/disgaea-4-a-promise-unforgotten/) | 2011 | Deep | [Overview](games/mainline/disgaea-4-a-promise-unforgotten/README.md) · [Files](games/mainline/disgaea-4-a-promise-unforgotten/INDEX.md) |
@@ -59,8 +59,8 @@ Links to each project are in the [tools](tools/README.md) and [mods](mods/README
 | [Prinny: Can I Really Be the Hero?](games/spin-offs/prinny-can-i-really-be-the-hero/) | 2008 | None | [Overview](games/spin-offs/prinny-can-i-really-be-the-hero/README.md) · [Files](games/spin-offs/prinny-can-i-really-be-the-hero/INDEX.md) |
 | [Disgaea Infinite](games/spin-offs/disgaea-infinite/) | 2009 | Minimal | [Overview](games/spin-offs/disgaea-infinite/README.md) · [Files](games/spin-offs/disgaea-infinite/INDEX.md) |
 | [Prinny 2: Dawn of Operation Panties, Dood!](games/spin-offs/prinny-2-dawn-of-operation-panties/) | 2010 | None | [Overview](games/spin-offs/prinny-2-dawn-of-operation-panties/README.md) · [Files](games/spin-offs/prinny-2-dawn-of-operation-panties/INDEX.md) |
-| [Disgaea D2: A Brighter Darkness](games/spin-offs/disgaea-d2-a-brighter-darkness/) | 2013 | Medium | [Overview](games/spin-offs/disgaea-d2-a-brighter-darkness/README.md) · [Files](games/spin-offs/disgaea-d2-a-brighter-darkness/INDEX.md) |
-| [Disgaea RPG](games/spin-offs/disgaea-rpg/) | 2019 | Medium | [Overview](games/spin-offs/disgaea-rpg/README.md) · [Files](games/spin-offs/disgaea-rpg/INDEX.md) |
+| [Disgaea D2: A Brighter Darkness](games/spin-offs/disgaea-d2-a-brighter-darkness/) | 2013 | Strong | [Overview](games/spin-offs/disgaea-d2-a-brighter-darkness/README.md) · [Files](games/spin-offs/disgaea-d2-a-brighter-darkness/INDEX.md) |
+| [Disgaea RPG](games/spin-offs/disgaea-rpg/) | 2019 | Strong | [Overview](games/spin-offs/disgaea-rpg/README.md) · [Files](games/spin-offs/disgaea-rpg/INDEX.md) |
 | [Disgaea Mayhem](games/spin-offs/disgaea-mayhem/) | 2026 | None | [Overview](games/spin-offs/disgaea-mayhem/README.md) · [Files](games/spin-offs/disgaea-mayhem/INDEX.md) |
 
 ### Related NIS games
@@ -84,7 +84,7 @@ Links to each project are in the [tools](tools/README.md) and [mods](mods/README
 | [engines/](engines/README.md) | Which games share code, and what transfers |
 | [tools/](tools/README.md) | Every community tool, by game |
 | [mods/](mods/README.md) | Every community mod, with write-ups |
-| [guides/](guides/README.md) | Cross-game how-tos (planned) |
+| [guides/](guides/README.md) | Cross-game how-tos |
 | [NORTH-STAR.md](NORTH-STAR.md) | Goal, current coverage, community landscape, roadmap |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Rules, evidence labels, where pages go |
 | [templates/](templates/) | Page templates |

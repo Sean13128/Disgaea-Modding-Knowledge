@@ -49,7 +49,7 @@ Complete+ values can differ from earlier editions (e.g. the Masked Hero's ATK/HI
 | 0x1B0 | rank_bonus | u16 | 10 + 3 per rank | medium |
 | 0x1B2 | mana_value | u16 | 100, 85, 70 … per rank. `FUN_1400F6210` = level × this / 100, clamped 5–999 (10 when a flag is off) | medium |
 | 0x1B4 | innate_evility | u16 | `mskill.dat` ID (Armor Knight: 392 Aegis). A class has one innate for all six ranks | high |
-| 0x1B8 | magichange | u16 | | medium |
+| 0x1B8 | magichange | u16 | Weapon the monster becomes: a `mitem.dat` item ID ([Magichange](#magichange)) | high |
 | 0x1BA | body | u16 | **Voice-group base**, not necessarily the art sprite | high |
 | 0x1BE | evility_list | 16 × u16 | Evilities learnable at this rank (grows with rank) | high |
 | 0x1DE | evility_flags | 16 × u16 | 1 per used entry | medium |
@@ -120,6 +120,21 @@ Task Force Member (5300), Alien (5303) and Senator Kijit (4400) use the Armor Kn
 4350, 4320, 5302) use bodies 1060, 1010, 1040, 1070, 1100, 1100; Zommie V (3307) uses body 2080. Senators 4370 and 4380
 (bodies 1180, 1120) have no sprite pack in any game this project holds.
 
+## Magichange
+
+**Verified offline** unless marked (2026-12).
+
+- **Attacks** are ordinary `magic.dat` rows of **group 10** whose description starts `Magichange:`; there are 51. (One
+  other group-10 row, 22021, is a normal monster skill.)
+- **The monster learns them**, in its own 16-slot learnset, at the same level on all six ranks. The rows are shared
+  between character rows (one is in 72 learnsets). 24 of the 25 pairs cost 8 SP then 64 SP; Gig's cost 10 and 20.
+- **Weapon form:** `char.dat` `+0x1B8` holds an item ID; 357 monster rows have one. `0x1400E9030` returns it, plus
+  10 when unit byte `+0x2128` is non-zero: each form has a "Big" item at ID + 10 with art number + 1000.
+  `0x140171450` builds the weapon-form unit from the monster; one branch scales the monster's stats to 60% or 80%.
+  **From decomp**
+- The weapon form items carry almost no stat words of their own, so the power comes from the monster.
+- **Unknown:** how long it lasts, what byte `+0x2128` means, and the full stat rule.
+
 ## `mitem.dat` — items (weapon fields only, 2026-11)
 
 `u32` count (796), then rows of 244 bytes (**Verified offline**: read from the retail file, shape checked against the engine's
@@ -152,6 +167,15 @@ an evility does is in the executable.
 | 0x28 | id | u32 |
 | 0x38 | description | text |
 | 0xB8 | name | text |
+| 0x138 | effect codes | u8 list |
+| 0x13D | effect values | u8 list, same order |
+| 0x147 | formula | u8: 2 physical, 3 magic, 4 heal, 5 support, 6 debuff (Disgaea 5 numbers them the same way) |
+
+The effect and formula offsets are those the skill information panel reads (`0x1401ECCA0`, `0x1401ED7F0`) (**From
+decomp**, 2026-12). Formula 4 makes the HP function `0x1401946B0` apply a negative amount, which heals. Effect **codes**
+are not shared with Disgaea 5: the same number can be a different effect there. A description can read as if the skill
+hurts its caster (Masochist Power) while it is only flavour: its row holds one effect and the heal formula, and neither
+the row nor the scene damages the caster (**Verified offline** for the data; the HP code was read in part).
 
 The rest of the row isn't mapped.
 
@@ -238,3 +262,4 @@ identical English and Japanese recordings (mostly monster sounds).
 - This project's D4 → D5 porting research (2026-10).
 - 2026-11-23/25 additions (reward, mana and size fields against D5; item weapon fields; voice selector; face and cut-in rules): this wiki's offline checks of the retail files and the D5 Mod Kit development fork's `docs/D4_IMPORT.md`.
 - 2026-11 additions (EXP / mana formulas): this project's research, D5 Mod Kit development fork `docs/IMPORT_YIELD.md`.
+2026-12 additions (Magichange, skill effect fields): this project's offline reads of the retail files and executable.

@@ -1,9 +1,9 @@
 # Source packs: classes and characters from other Disgaea games
 
 - **Author:** Sean13128 (with AI agents), built on D5 Mod Kit · **Game:** Disgaea 5 Complete PC (Steam build)
-- **Status (2026-12-03):** 240 characters from four games installed and playable; game systems proven on imports from
-  every source game; 189 special attacks installed, none yet passed under the strict review · **License:** the tools
-  are MIT; packs are built from each user's own game copies
+- **Status (2026-12-26):** 237 characters from four games installed and playable; game systems proven on imports from
+  every source game; about 190 special attacks installed with their own scenes, 157 of the 170 judged so far passed by
+  the owner · **License:** the tools are MIT; packs are built from each user's own game copies
 
 This page documents what the packs do and how they interact with the game. It does not reproduce them. How close each
 character is to its source game: [per-character faithfulness](source-packs-characters.md).
@@ -12,10 +12,10 @@ character is to its source game: [per-character faithfulness](source-packs-chara
 
 | Source | In scope | State |
 |---|---|---|
-| **Disgaea 4** | 26 unique characters and 18 class families (six ranks each), plus voices | Installed. Animations 43 of 44 and art, stats and names 44 of 44 match the source; 80 special attacks rebuilt from NIS's own D5 ports of D4 attacks |
-| **Disgaea 1 Complete** | 35 unique characters and 3 class families (HD art from the Switch/PS4 release) | Installed. Art 37 of 38, stats, names and descriptions 38 of 38; animations 13 of 38; 76 special attacks converted by a D1 Complete scene converter |
-| **Disgaea D2** | 8 unique characters and 4 class families | Installed. Stats, names and descriptions 12 of 12; art 8 of 12 (four class faces differ); animations 5 of 12; 33 special attacks |
-| **Disgaea RPG** | 146 unique characters, plus outfits (costumes) on high class ids | Installed. Art, stats and names 146 of 146; animations 98 of 146; descriptions 118 of 146 (Japanese text; English from the community wiki); no special attacks yet |
+| **Disgaea 4** | 26 unique characters and 18 class families (six ranks each), plus voices | Installed. Animations 43 of 44, descriptions 42 of 44; art, stats and names 44 of 44; 80 special attacks rebuilt from NIS's own D5 ports of D4 attacks |
+| **Disgaea 1 Complete** | 32 unique characters and 3 class families (HD art from the Switch/PS4 release) | Installed. Animations 26 of 35, art 34 of 35; stats, names and descriptions 35 of 35; 76 special attacks converted by a D1 Complete scene converter |
+| **Disgaea D2** | 8 unique characters and 4 class families | Installed. Animations 6 of 12 (one unproven rule covers the other six); everything else 12 of 12; 33 special attacks |
+| **Disgaea RPG** | 146 unique characters, plus outfits (costumes) on high class ids | Installed. Animations 123 of 146, descriptions 145 of 146; art, stats and names 146 of 146 (Japanese text; English from the community wiki); the first special attacks are in trial |
 
 Counts are characters that match the source or differ only in a ruled, accepted way (**Verified offline**; method in
 [Judging whether a ported character is faithful](../../../../guides/judging-faithfulness.md)). Where the same class
@@ -61,6 +61,6 @@ These became general rules on [D5 modifiable](../modifiable.md#crash-causes-foun
   none" without proof ([judging faithfulness](../../../../guides/judging-faithfulness.md)).
 
 ## Sources
-This project's generated finish-line status and tracker (2026-12-03), ruling log, prior-art map (2026-10-26), D4 → D5
+This project's generated finish-line status and tracker (2026-12-26), ruling log, prior-art map (2026-10-26), D4 → D5
 porting handoff and playtest triage reports; D5 Mod Kit development fork `docs/D4_IMPORT.md`, `docs/CLASSES.md`,
 `docs/MASTERY.md`.

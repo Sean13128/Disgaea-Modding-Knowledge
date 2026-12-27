@@ -28,7 +28,9 @@
 | [data-reference.md](data-reference.md) | Every named field of all 90 tables |
 | [functions.md](functions.md) | Function addresses by system; the unit record |
 | [scripts.md](scripts.md) | Event IDs, script commands, skill animations, effects |
+| [scene-engine.md](scene-engine.md) | How a special attack is played: actors, effects, camera, screen layer, skipping |
 | [modifiable.md](modifiable.md) | Methods, limits, crash causes, mod conflicts |
+| [mods/d5modkit-outfits.md](mods/d5modkit-outfits.md) | Outfits: own stats, Overload, skills and voice |
 | [character-bank.md](character-bank.md) | Moving units between saves: what travels, the rules, what was seen in game |
 | [id-registry.md](id-registry.md) | ID ranges vanilla, D5 Mod Kit and Overlord use |
 | [evility-consumers.md](evility-consumers.md) | For each evility ID, the functions that test it (where to patch) |
